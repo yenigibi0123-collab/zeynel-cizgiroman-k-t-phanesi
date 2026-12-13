@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#140d08" />
+  <title>Zeynel'in Çizgi Roman Kütüphanesi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #090b10;
+      --accent: #f59e0b;
+      --shell-alpha: 0.14;
+      --panel-alpha: 0.24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Full-viewport ambient backdrop behind the unified app */
+    #ambienceBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: background 0.45s ease;
+    }
+
+    .scene-fireplace {
+      background:
+        radial-gradient(circle at 50% 85%, rgba(255, 118, 20, 0.48), rgba(185, 45, 8, 0.24) 42%, transparent 74%),
+        radial-gradient(circle at 86% 74%, rgba(245, 158, 11, 0.22), transparent 45%),
+        linear-gradient(180deg, #1d110a 0%, #110906 58%, #070504 100%);
+    }
+
+    .scene-rain {
+      background:
+        radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.28), transparent 48%),
+        radial-gradient(circle at 78% 28%, rgba(99, 102, 241, 0.22), transparent 52%),
+        linear-gradient(180deg, #0b1528 0%, #09101e 56%, #050811 100%);
+    }
+
+    .scene-cosmic {
+      background:
+        radial-gradient(circle at 20% 24%, rgba(139, 92, 246, 0.34), transparent 46%),
+        radial-gradient(circle at 82% 32%, rgba(34, 211, 238, 0.20), transparent 48%),
+        linear-gradient(180deg, #09071b 0%, #060613 60%, #04040a 100%);
+    }
+
+    .scene-morning {
+      background:
+        radial-gradient(circle at 76% 18%, rgba(251, 191, 36, 0.30), transparent 46%),
+        radial-gradient(circle at 22% 26%, rgba(52, 211, 153, 0.20), transparent 46%),
+        linear-gradient(180deg, #161e29 0%, #0e141d 58%, #090d12 100%);
+    }
+
+    .scene-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .scene-layer.active {
+      opacity: 1;
+    }
+
+    .hearth-glow {
+      position: absolute;
+      left: 50%;
+      bottom: 4%;
+      width: min(88vw, 540px);
+      height: min(40vh, 260px);
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(255, 142, 32, 0.68), rgba(239, 68, 68, 0.26) 52%, transparent 76%);
+      filter: blur(22px);
+      animation: hearthGlow 3.2s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    @keyframes hearthGlow {
+      0% { transform: translateX(-50%) scale(0.96); opacity: 0.82; }
+      100% { transform: translateX(-50%) scale(1.06); opacity: 1; }
+    }
+
+    .rain-mist {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.09) 0%, rgba(15, 23, 42, 0.02) 55%, rgba(2, 6, 23, 0.34) 100%);
+    }
+
+    .cosmic-nebula {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 35%, rgba(168, 85, 247, 0.18), transparent 45%),
+        radial-gradient(circle at 72% 60%, rgba(14, 165, 233, 0.14), transparent 50%);
+    }
+
+    .morning-sunbeam {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(254, 240, 138, 0.15) 0%, transparent 45%, rgba(110, 231, 183, 0.09) 100%);
+    }
+
+    #ambienceCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .coffee-pill {
+      position: fixed;
+      right: 14px;
+      bottom: 58px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(18, 12, 8, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      font-size: 11px;
+      color: #fde68a;
+      pointer-events: none;
+    }
+
+    /* Unified Android PWA Shell */
+    .pwa-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: rgba(8, 11, 18, var(--shell-alpha));
+      transition: background-color 0.2s ease;
+    }
+
+    .pwa-shell.cam-gibi {
+      background-color: rgba(8, 11, 18, var(--shell-alpha)) !important;
+    }
+
+    .glass-card {
+      background-color: rgba(14, 18, 28, var(--panel-alpha));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pwa-shell.cam-gibi .glass-card {
+      background-color: rgba(10, 14, 24, var(--panel-alpha)) !important;
+      border-color: rgba(255, 255, 255, 0.24) !important;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    /* Pure backdrop mode: hide everything except exit button */
+    .pwa-shell.pure-backdrop > :not(#pureBackdropExit) {
+      display: none !important;
+    }
+
+    /* Real-looking wooden bookshelves with vertical comic spines */
+    .wood-shelf-unit {
+      background: rgba(12, 10, 9, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .books-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 14px 12px 0;
+      overflow-x: auto;
+      min-height: 196px;
+    }
+
+    .comic-spine {
+      position: relative;
+      flex: 0 0 auto;
+      width: 46px;
+      height: 174px;
+      border-radius: 5px 7px 2px 2px;
+      border-left: 1px solid rgba(255, 255, 255, 0.28);
+      border-right: 1px solid rgba(0, 0, 0, 0.65);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        inset 3px 0 6px rgba(255, 255, 255, 0.14),
+        inset -4px 0 8px rgba(0, 0, 0, 0.55),
+        0 4px 10px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 3px 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      overflow: hidden;
+    }
+
+    .comic-spine.hardcover {
+      width: 52px;
+      height: 180px;
+      border-left: 3px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .comic-spine.issue {
+      width: 34px;
+      height: 158px;
+    }
+
+    .comic-spine.expected-spine {
+      border-style: dashed;
+      border-color: rgba(52, 211, 153, 0.78);
+      opacity: 0.95;
+    }
+
+    .comic-spine:hover,
+    .comic-spine:focus-visible {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.65);
+      z-index: 4;
+    }
+
+    .spine-cap-band {
+      width: 100%;
+      height: 18px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #fde68a;
+      flex-shrink: 0;
+    }
+
+    .spine-vertical-title {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+      max-height: 122px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.01em;
+    }
+
+    .spine-foot-mark {
+      width: 16px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .wooden-plank {
+      height: 18px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 200, 130, 0.05) 0px,
+          rgba(255, 200, 130, 0.05) 28px,
+          rgba(0, 0, 0, 0.18) 29px,
+          rgba(0, 0, 0, 0.18) 54px
+        ),
+        linear-gradient(180deg, #8c5327 0%, #633716 58%, #3c1e09 100%);
+      border-top: 2px solid rgba(251, 191, 36, 0.35);
+      border-bottom: 2px solid rgba(0, 0, 0, 0.75);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Long storage box gauge */
+    .long-box-gauge {
+      height: 34px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .long-box-bar {
+      height: 100%;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.85), rgba(251, 191, 36, 0.98));
+      transition: width 0.35s ease;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      gap: 3px;
+    }
+
+    .box-slot-pip {
+      width: 6px;
+      height: 20px;
+      border-radius: 2px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      flex-shrink: 0;
+    }
+
+    .cozy-range {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport live ambiance backdrop -->
+  <div id="ambienceBackdrop" class="scene-fireplace" aria-hidden="true">
+    <div id="layer-fireplace" class="scene-layer active">
+      <div class="hearth-glow"></div>
+    </div>
+    <div id="layer-rain" class="scene-layer">
+      <div class="rain-mist"></div>
+    </div>
+    <div id="layer-cosmic" class="scene-layer">
+      <div class="cosmic-nebula"></div>
+    </div>
+    <div id="layer-morning" class="scene-layer">
+      <div class="morning-sunbeam"></div>
+    </div>
+    <canvas id="ambienceCanvas"></canvas>
+  </div>
+
+  <div id="coffeePill" class="coffee-pill">
+    <span id="coffeePillEmoji">☕</span>
+    <span id="coffeePillText">Sıcak kahve &amp; şömine çıtırtısı</span>
+  </div>
+
+  <!-- Unified Android PWA Screen -->
+  <div id="pwaApp" class="pwa-shell cam-gibi">
+    <!-- Pure full-screen ambiance exit button -->
+    <div id="pureBackdropExit" class="hidden fixed top-4 right-4 z-50">
+      <button
+        id="exitPureBackdropBtn"
+        type="button"
+        class="px-4 py-2 rounded-full bg-black/80 hover:bg-black text-white text-xs font-extrabold border border-white/30 shadow-xl transition"
+      >
+        ✦ Sadece Sahne'den Çık
+      </button>
+    </div>
+
+    <!-- Top Header with Quick Jump Buttons -->
+    <header class="sticky top-0 z-20 px-3 sm:px-5 py-2.5 glass-card border-b border-white/15">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">
+            📚
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold text-white truncate">
+              Zeynel'in Çizgi Roman Kütüphanesi
+            </h1>
+            <div class="flex items-center gap-2 text-[11px] text-zinc-200/85 truncate">
+              <span id="topCountBadge" class="mono text-amber-300 font-semibold">46 Rafta • +3 Hediyelik</span>
+              <span>•</span>
+              <span id="topSceneLabel" class="truncate">🔥 Şömine &amp; Kahve</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button
+            id="openNewComicBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-[11px] font-extrabold transition"
+          >
+            + Kitap Ekle
+          </button>
+          <a
+            href="#kutuphane-vitrin"
+            class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white transition"
+          >
+            🪵 Raflar
+          </a>
+          <a
+            href="#kutular-bolumu"
+            class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white transition"
+          >
+            📦 Kutular
+          </a>
+          <a
+            href="#ambiyans-bolumu"
+            class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white transition"
+          >
+            🎧 Ambiyans
+          </a>
+          <button
+            id="camGibiToggleBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-zinc-950 transition"
+            style="background-color: var(--accent);"
+          >
+            Cam Gibi
+          </button>
+          <button
+            id="pureScreenBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white transition"
+            title="Sadece Sahne"
+          >
+            🪟 Sadece Sahne
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Unified Single-Screen Body -->
+    <main class="px-3 sm:px-5 py-4 space-y-5 pb-20">
+      <!-- 1. LIBRARY SWITCHER (RAFLAR / LİSTE / KARTLAR) + WOODEN BOOKSHELVES -->
+      <section id="kutuphane-vitrin" class="glass-card rounded-3xl p-3.5 sm:p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <span>🪵</span>
+              <span>Kütüphane Vitrini &amp; Ahşap Raflar</span>
+            </h2>
+            <p class="text-[11px] text-zinc-200/80">
+              Raflar, Liste ve Kartlar modları arasında geçiş yap; cilt sırtlarına, kartlara veya satırlara dokunarak düzenle veya fotoğraf ekle.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="inline-flex rounded-xl bg-black/35 p-1 border border-white/15">
+              <button type="button" data-view-mode="raflar" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">
+                🪵 Raflar
+              </button>
+              <button type="button" data-view-mode="liste" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">
+                📋 Liste
+              </button>
+              <button type="button" data-view-mode="kartlar" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">
+                🃏 Kartlar
+              </button>
+            </div>
+            <button
+              id="inlineAddComicBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-zinc-950 transition"
+              style="background-color: var(--accent);"
+            >
+              + Yeni Eser
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="shelfSearchInput"
+            type="search"
+            placeholder="Seri, cilt, format veya not ara..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-black/35 border border-white/15 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-amber-400"
+          />
+          <div id="shelfCategoryChips" class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-black/30 border border-white/10 px-3 py-2 text-[11px] text-zinc-200/90 leading-relaxed">
+          <div>
+            <strong class="text-amber-300">Notlar:</strong>
+            Batman Yeni Dünya Cilt 2 eksik (Cilt 1 &amp; 3 mevcut) •
+            Yeşil Fener: En Karanlık Gece Cilt 1 &amp; 2 yılbaşı hediyesi bekleniyor (Cilt 3 mevcut) •
+            Invincible Cilt 1–6 mevcut (Cilt 7 ve devamı eksik).
+          </div>
+          <span id="filteredResultBadge" class="mono text-amber-200 font-semibold shrink-0"></span>
+        </div>
+
+        <!-- Active Library View Container -->
+        <div id="libraryViewHost" class="space-y-4"></div>
+      </section>
+
+      <!-- 2. EXPANDABLE LONG COMIC STORAGE BOXES -->
+      <section id="kutular-bolumu" class="glass-card rounded-3xl p-3.5 sm:p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <span>📦</span>
+              <span>Uzun Koleksiyon Kutuları</span>
+            </h2>
+            <p class="text-[11px] text-zinc-200/80">
+              Kutuya dokunarak içini aç/kapat, doluluk çubuğunu incele, yeni kutu aç veya doğrudan parça ekle/düzenle.
+            </p>
+          </div>
+          <button
+            id="openCreateBoxBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-zinc-950 transition hover:brightness-110"
+            style="background-color: var(--accent);"
+          >
+            + Yeni Kutu
+          </button>
+        </div>
+
+        <div id="longBoxesList" class="space-y-3"></div>
+      </section>
+
+      <!-- 3. AMBIANCE MODES + SOUND TEXTURES + SPOTIFY + CAM GIBI -->
+      <section id="ambiyans-bolumu" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-3xl p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">🔥 Ambiyans Modları &amp; Sesler</h2>
+              <p class="text-[11px] text-zinc-200/80">
+                Şömine, Yağmur, Kozmik ve Sabah modlarını tüm ekranda aç; Web Audio seslerini ayarla.
+              </p>
+            </div>
+            <button
+              id="smartSyncBtn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition shrink-0"
+            >
+              Akıllı Müzik: Açık
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-scene="fireplace" class="scene-btn p-2.5 rounded-2xl border text-left transition">
+              <div class="text-base">🔥</div>
+              <div class="text-xs font-bold text-white mt-0.5">Şömine &amp; Kahve</div>
+              <div class="text-[10px] text-amber-200/85">Ateş çıtırtısı + Klasik</div>
+            </button>
+
+            <button type="button" data-scene="rain" class="scene-btn p-2.5 rounded-2xl border text-left transition">
+              <div class="text-base">🌧️</div>
+              <div class="text-xs font-bold text-white mt-0.5">Yağmurlu Gece</div>
+              <div class="text-[10px] text-sky-200/85">Yağmur sesi + Caz</div>
+            </button>
+
+            <button type="button" data-scene="cosmic" class="scene-btn p-2.5 rounded-2xl border text-left transition">
+              <div class="text-base">🌌</div>
+              <div class="text-xs font-bold text-white mt-0.5">Kozmik Gece</div>
+              <div class="text-[10px] text-violet-200/85">Derin uzay + Synth</div>
+            </button>
+
+            <button type="button" data-scene="morning" class="scene-btn p-2.5 rounded-2xl border text-left transition">
+              <div class="text-base">☀️</div>
+              <div class="text-xs font-bold text-white mt-0.5">Sessiz Sabah</div>
+              <div class="text-[10px] text-emerald-200/85">Sabah esintisi + Piyano</div>
+            </button>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <div>
+              <div class="flex justify-between text-[11px] text-zinc-100 mb-1">
+                <span>Cam Gibi Şeffaflık (Arka Plan Netliği)</span>
+                <span id="clarityValText" class="mono">85%</span>
+              </div>
+              <input id="claritySlider" type="range" min="15" max="95" value="85" class="cozy-range w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] text-zinc-100 mb-1">
+                <span>Görsel Efekt Yoğunluğu</span>
+                <span id="intensityValText" class="mono">70%</span>
+              </div>
+              <input id="intensitySlider" type="range" min="20" max="100" value="70" class="cozy-range w-full" />
+            </div>
+
+            <div class="flex items-end gap-2.5">
+              <div class="flex-1">
+                <div class="flex justify-between text-[11px] text-zinc-100 mb-1">
+                  <span id="soundNameLabel">Ortam Sesi (Şömine Çıtırtısı)</span>
+                  <span id="volumeValText" class="mono">60%</span>
+                </div>
+                <input id="volumeSlider" type="range" min="0" max="100" value="60" class="cozy-range w-full" />
+              </div>
+              <button
+                id="audioToggleBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition shrink-0"
+              >
+                ▶ Sesi Aç
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button
+              id="pureFromCardBtn"
+              type="button"
+              class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition"
+            >
+              🪟 Sadece Sahne
+            </button>
+            <button
+              id="pwaInstallBtn"
+              type="button"
+              class="py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/35 text-xs font-bold text-emerald-100 transition"
+            >
+              📲 PWA Kur
+            </button>
+          </div>
+        </div>
+
+        <!-- Spotify Mood & Custom Link Embed -->
+        <div class="glass-card rounded-3xl p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">🎵 Spotify Akıllı Müzik</h2>
+              <p id="spotifyStatusText" class="text-[11px] text-emerald-200/90">
+                Şömine &amp; Klasik Müzik
+              </p>
+            </div>
+            <a
+              id="spotifyExternalLink"
+              href="https://open.spotify.com/search/classical%20fireplace%20reading"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-xl bg-[#1DB954] hover:bg-[#1ed760] text-zinc-950 text-[11px] font-extrabold transition shrink-0"
+            >
+              Spotify'da Aç ↗
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-mood="classical" class="mood-chip px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition">
+              🎻 Klasik (Şömine)
+            </button>
+            <button type="button" data-mood="jazz" class="mood-chip px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition">
+              🎷 Caz (Yağmur)
+            </button>
+            <button type="button" data-mood="synth" class="mood-chip px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition">
+              🌌 Synth (Kozmik)
+            </button>
+            <button type="button" data-mood="piano" class="mood-chip px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition">
+              🎹 Piyano (Sabah)
+            </button>
+          </div>
+
+          <div class="flex gap-2">
+            <input
+              id="spotifyCustomInput"
+              type="text"
+              placeholder="Spotify şarkı, albüm, liste linki veya spotify:... yapıştır..."
+              class="flex-1 px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-amber-400"
+            />
+            <button
+              id="spotifyApplyBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition shrink-0"
+            >
+              Bağla
+            </button>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-white/15 bg-black/40">
+            <iframe
+              id="spotifyPlayerFrame"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DX8NTLI2TtZa6?utm_source=generator&theme=0"
+              width="100%"
+              height="152"
+              frameBorder="0"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              title="Spotify Müzik Çalar"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="sticky bottom-0 z-20 px-3 sm:px-5 py-2 glass-card border-t border-white/15">
+      <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-200/85">
+        <span id="saveStatusLabel" class="truncate">💾 Otomatik kayıt aktif (localStorage)</span>
+        <button
+          id="resetCollectionBtn"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-zinc-200 transition shrink-0"
+        >
+          46 Parçayı Sıfırla
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: NEW LONG BOX -->
+  <div id="createBoxModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-zinc-900 border border-white/15 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Yeni Uzun Kutu</h3>
+        <button id="closeCreateBoxBtn" type="button" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <form id="createBoxForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Kutu Adı</label>
+          <input
+            id="createBoxTitle"
+            type="text"
+            required
+            placeholder="Örn: Yeşil Fener Kutusu"
+            class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Kapasite</label>
+            <input
+              id="createBoxCap"
+              type="number"
+              min="4"
+              max="200"
+              value="20"
+              required
+              class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">İkon</label>
+            <input
+              id="createBoxIcon"
+              type="text"
+              maxlength="4"
+              value="📦"
+              class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+            />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Kutu Fotoğrafı</label>
+          <input
+            id="createBoxPhoto"
+            type="file"
+            accept="image/*"
+            class="w-full text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition"
+        >
+          Kutuyu Ekle
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT / DELETE COMIC ITEM -->
+  <div id="comicEditorModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-3xl bg-zinc-900 border border-white/15 p-5 space-y-3.5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="comicEditorHeading" class="text-base font-extrabold text-white">Kitap Ekle</h3>
+        <button id="closeComicEditorBtn" type="button" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <form id="comicEditorForm" class="space-y-3">
+        <input type="hidden" id="editSourceBoxId" />
+        <input type="hidden" id="editItemId" />
+        <input type="hidden" id="editExistingPhoto" />
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Cilt / Sayı Adı</label>
+          <input
+            id="editItemTitle"
+            type="text"
+            required
+            placeholder="Örn: Batman: Divan - Cilt 1"
+            class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Uzun Kutu / Raf Bölümü</label>
+          <select
+            id="editTargetBoxId"
+            class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+          ></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Format</label>
+            <select id="editItemFormat" class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white">
+              <option value="Cilt">Cilt</option>
+              <option value="Sert Kapak">Sert Kapak</option>
+              <option value="TPB">TPB</option>
+              <option value="Epic Collection">Epic Collection</option>
+              <option value="Ciltsiz">Ciltsiz</option>
+              <option value="Tekli Sayı">Tekli Sayı</option>
+              <option value="One-Shot">One-Shot</option>
+              <option value="Özel Sayı">Özel Sayı</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Durum</label>
+            <select id="editItemStatus" class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white">
+              <option value="Rafta">Rafta</option>
+              <option value="Beklenen">Beklenen</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Notlar</label>
+          <input
+            id="editItemNotes"
+            type="text"
+            placeholder="Örn: Cilt 2 eksik, özel baskı..."
+            class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Kapak / Kendi Fotoğrafı</label>
+          <div id="editPhotoPreviewBox" class="mb-2 hidden">
+            <img id="editPhotoPreviewImg" src="" alt="Önizleme" class="w-full h-36 object-cover rounded-2xl border border-white/15" />
+          </div>
+          <input
+            id="editItemPhoto"
+            type="file"
+            accept="image/*"
+            class="w-full text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            id="deleteComicBtn"
+            type="button"
+            class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 text-xs font-bold transition"
+          >
+            Sil
+          </button>
+          <button
+            type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition"
+          >
+            Kaydet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastMsg" class="hidden fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-950/95 text-white text-xs font-semibold border border-amber-300/40 shadow-xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'zeynel_cizgi_roman_kutuphanesi_v4';
+
+      function makeItem(id, title, format, status, notes, spineStyle, photo) {
+        return {
+          id: String(id),
+          title: String(title),
+          format: String(format || 'Cilt'),
+          status: status === 'Beklenen' ? 'Beklenen' : 'Rafta',
+          notes: String(notes || ''),
+          spineStyle: String(spineStyle || 'gold'),
+          photo: String(photo || '')
+        };
+      }
+
+      // Exclusively Zeynel's 46 owned items + 3 expected holiday gift items
+      function createInitialData() {
+        return {
+          scene: 'fireplace',
+          viewMode: 'raflar',
+          intensity: 70,
+          clarity: 85,
+          camGibi: true,
+          smartMusic: true,
+          volume: 60,
+          selectedShelfCategory: 'Tümü',
+          selectedMood: 'classical',
+          spotifyEmbed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX8NTLI2TtZa6?utm_source=generator&theme=0',
+          spotifyExternal: 'https://open.spotify.com/search/classical%20fireplace%20reading',
+          spotifyCaption: 'Şömine & Klasik Müzik',
+          boxes: [
+            {
+              id: 'marvel',
+              title: 'Marvel Evreni',
+              icon: '🕷️',
+              capacity: 24,
+              isOpen: false,
+              photo: '',
+              items: [
+                makeItem('m01', "Spider-Man: Venom'un Doğuşu - Cilt 1", 'Cilt', 'Rafta', 'Marvel Evreni', 'venom'),
+                makeItem('m02', "Spider-Man: Venom'un Doğuşu - Cilt 2", 'Cilt', 'Rafta', 'Marvel Evreni', 'venom'),
+                makeItem('m03', 'Amazing Spider-Man: Absolute Carnage', 'Cilt', 'Rafta', 'Marvel Evreni', 'carnage'),
+                makeItem('m04', 'Amazing Spider-Man: 2099', 'Cilt', 'Rafta', 'Marvel Evreni', 'spider'),
+                makeItem('m05', 'Ultimate Spider-Man Epic Collection: Learning Curve (İngilizce)', 'Epic Collection', 'Rafta', 'Marvel Evreni • İngilizce', 'spider'),
+                makeItem('m06', 'Yenilmez Demir Adam: Sil Baştan', 'Cilt', 'Rafta', 'Marvel Evreni', 'ironman'),
+                makeItem('m07', "Yenilmez Demir Adam: Tony Stark'ı Ararken", 'Cilt', 'Rafta', 'Marvel Evreni', 'ironman'),
+                makeItem('m08', 'New Avengers: Infinity', 'Cilt', 'Rafta', 'Marvel Evreni', 'cosmic'),
+                makeItem('m09', 'Captain America: Steve Rogers - İmparatorluk Gelişiyor', 'Cilt', 'Rafta', 'Marvel Evreni', 'cap'),
+                makeItem('m10', 'Daredevil (Mark Waid)', 'Cilt', 'Rafta', 'Marvel Evreni', 'daredevil'),
+                makeItem('m11', 'Daredevil Klasikleri', 'Cilt', 'Rafta', 'Marvel Evreni', 'daredevil'),
+                makeItem('m12', 'Fantastik Dörtlü Klasikleri', 'Cilt', 'Rafta', 'Marvel Evreni', 'cosmic'),
+                makeItem('m13', 'Marvel Evreni Tarihi', 'Cilt', 'Rafta', 'Marvel Evreni', 'gold'),
+                makeItem('m14', 'Doctor Doom (Cantwell • Larroca • Guru-eFX)', 'Cilt', 'Rafta', 'Marvel Evreni', 'emerald'),
+                makeItem('m15', 'Champions: Dünyayı Değiştir', 'Cilt', 'Rafta', 'Marvel Evreni', 'crimson'),
+                makeItem('m16', 'Champions: Günübirlik Şampiyon', 'Cilt', 'Rafta', 'Marvel Evreni', 'crimson'),
+                makeItem('m17', 'Yepyeni Ghost Rider: Efsane', 'Cilt', 'Rafta', 'Marvel Evreni', 'fire'),
+                makeItem('m18', 'Immortal Hulk: Yoksa İkisi Birden Mi?', 'Cilt', 'Rafta', 'Marvel Evreni', 'emerald'),
+                makeItem('m19', 'Ultimate X-Men: Korku ve Nefret', 'Cilt', 'Rafta', 'Marvel Evreni', 'xmen'),
+                makeItem('m20', 'Deadpool: Kötü Kan', 'Cilt', 'Rafta', 'Marvel Evreni', 'crimson')
+              ]
+            },
+            {
+              id: 'dc-watchmen',
+              title: 'DC Evreni & Watchmen',
+              icon: '🦇',
+              capacity: 20,
+              isOpen: false,
+              photo: '',
+              items: [
+                makeItem('d01', 'Batman: İlk Yıl', 'Cilt', 'Rafta', 'DC Evreni & Watchmen', 'batman'),
+                makeItem('d02', 'Batman: Failsafe (Sert Kapak)', 'Sert Kapak', 'Rafta', 'DC Evreni & Watchmen', 'batman-hc'),
+                makeItem('d03', 'Batman: Kara Ayna Özel Edisyon (Sert Kapak)', 'Sert Kapak', 'Rafta', 'DC Evreni & Watchmen', 'batman-hc'),
+                makeItem('d04', 'Batman: Kara Ayna (Ciltsiz - yanlışlıkla alınan ikinci kopya)', 'Ciltsiz', 'Rafta', 'Yanlışlıkla alınan ikinci kopya', 'batman'),
+                makeItem('d05', 'Batman Yeni Dünya - Cilt 1', 'Cilt', 'Rafta', 'Cilt 2 eksik', 'batman'),
+                makeItem('d06', 'Batman Yeni Dünya - Cilt 3', 'Cilt', 'Rafta', 'Cilt 2 eksik', 'batman'),
+                makeItem('d07', 'Absolute Batman: Hayvanat Bahçesi', 'Cilt', 'Rafta', 'DC Evreni & Watchmen', 'batman-hc'),
+                makeItem('d08', 'Detective Comics #1000 Özel Edisyon (Sert Kapak)', 'Sert Kapak', 'Rafta', 'DC Evreni & Watchmen', 'gold-hc'),
+                makeItem('d09', 'Nightwing: Işığa Doğru', 'Cilt', 'Rafta', 'DC Evreni & Watchmen', 'nightwing'),
+                makeItem('d10', "Nightwing: Grayson'ı Bitirin", 'Cilt', 'Rafta', 'DC Evreni & Watchmen', 'nightwing'),
+                makeItem('d11', 'All-Star Superman', 'Cilt', 'Rafta', 'DC Evreni & Watchmen', 'superman'),
+                makeItem('d12', "Superman Klan'ı Dağıtıyor", 'Cilt', 'Rafta', 'DC Evreni & Watchmen', 'superman'),
+                makeItem('d13', 'Supergirl: Yarının Kadını', 'Cilt', 'Rafta', 'DC Evreni & Watchmen', 'superman'),
+                makeItem('d14', 'Yeşil Fener: En Karanlık Gece - Cilt 3', 'Cilt', 'Rafta', 'Cilt 1 ve Cilt 2 yılbaşı hediyesi bekleniyor', 'lantern'),
+                makeItem('d15', 'Watchmen: Başlangıç', 'Cilt', 'Rafta', 'DC Evreni & Watchmen', 'gold')
+              ]
+            },
+            {
+              id: 'bagimsiz',
+              title: 'Bağımsız Evrenler',
+              icon: '🚀',
+              capacity: 12,
+              isOpen: false,
+              photo: '',
+              items: [
+                makeItem('i01', 'Invincible Cilt 1: Aile Meseleleri (Trade Paperback)', 'TPB', 'Rafta', 'Cilt 7 ve devamı eksik', 'invincible'),
+                makeItem('i02', 'Invincible Cilt 2: Sekiz Kişi Yeter (Trade Paperback)', 'TPB', 'Rafta', 'Cilt 7 ve devamı eksik', 'invincible'),
+                makeItem('i03', 'Invincible Cilt 3: Zıt Kutuplar (Trade Paperback)', 'TPB', 'Rafta', 'Cilt 7 ve devamı eksik', 'invincible'),
+                makeItem('i04', 'Invincible Cilt 4: Sınıf Başkanı (Trade Paperback)', 'TPB', 'Rafta', 'Cilt 7 ve devamı eksik', 'invincible'),
+                makeItem('i05', 'Invincible Cilt 5: Hayatın Gerçekleri (Trade Paperback)', 'TPB', 'Rafta', 'Cilt 7 ve devamı eksik', 'invincible'),
+                makeItem('i06', 'Invincible Cilt 6: Farklı Bir Dünya (Trade Paperback)', 'TPB', 'Rafta', 'Cilt 7 ve devamı eksik', 'invincible'),
+                makeItem('i07', "Bağdat'ın Aslanları", 'Cilt', 'Rafta', 'Bağımsız Evrenler', 'gold'),
+                makeItem('i08', 'Müjdeci (Jeff Lemire) - Cilt 1', 'Cilt', 'Rafta', 'Bağımsız Evrenler', 'emerald')
+              ]
+            },
+            {
+              id: 'tekli-ozel',
+              title: 'Tekli Sayılar & Özel Formatlar',
+              icon: '📰',
+              capacity: 12,
+              isOpen: false,
+              photo: '',
+              items: [
+                makeItem('s01', 'Ben 10 #01 (Dynamite) (İlk fasikül, sıfır hasarlı)', 'Tekli Sayı', 'Rafta', 'İlk fasikül, sıfır hasarlı', 'emerald-issue'),
+                makeItem('s02', 'Batman: Öldüren Şaka (Tek sayılık özel format / One-Shot)', 'One-Shot', 'Rafta', 'Tek sayılık özel format', 'purple-issue'),
+                makeItem('s03', 'Batman / Deadpool (Yeni çıkan Marvel & DC crossover özel sayısı)', 'Özel Sayı', 'Rafta', 'Marvel & DC crossover özel sayısı', 'crimson-issue')
+              ]
+            },
+            {
+              id: 'yilbasi-hediyesi',
+              title: 'Yılbaşı Hediyesi / Beklenenler',
+              icon: '🎁',
+              capacity: 8,
+              isOpen: false,
+              photo: '',
+              items: [
+                makeItem('g01', 'Green Lantern: Secret Origin (Gizli Köken)', 'Cilt', 'Beklenen', '🎁 Yılbaşı Hediyesi / Beklenen', 'lantern-gift'),
+                makeItem('g02', 'Yeşil Fener: En Karanlık Gece - Cilt 1', 'Cilt', 'Beklenen', '🎁 Yılbaşı Hediyesi / Beklenen', 'lantern-gift'),
+                makeItem('g03', 'Yeşil Fener: En Karanlık Gece - Cilt 2', 'Cilt', 'Beklenen', '🎁 Yılbaşı Hediyesi / Beklenen', 'lantern-gift')
+              ]
+            }
+          ]
+        };
+      }
+
+      function safeLoadData() {
+        const fallback = createInitialData();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.boxes) || parsed.boxes.length === 0) {
+            return fallback;
+          }
+          return {
+            ...fallback,
+            ...parsed,
+            boxes: parsed.boxes.map((b, idx) => ({
+              id: String(b.id || 'box-' + idx),
+              title: String(b.title || 'Kutu'),
+              icon: String(b.icon || '📦'),
+              capacity: Math.max(1, Number(b.capacity) || 20),
+              isOpen: Boolean(b.isOpen),
+              photo: String(b.photo || ''),
+              items: Array.isArray(b.items) ? b.items : []
+            }))
+          };
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      let appData = safeLoadData();
+
+      function saveData() {
+        const statusEl = document.getElementById('saveStatusLabel');
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          if (statusEl) statusEl.textContent = '💾 Otomatik kayıt aktif (localStorage)';
+        } catch (_) {
+          if (statusEl) statusEl.textContent = '⚠️ Görsel boyutu nedeniyle bellek sınırı aşıldı';
+        }
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastMsg');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2400);
+      }
+
+      // --- WEB AUDIO API PROCEDURAL SOUNDSCAPE ---
+      const AudioScape = {
+        ctx: null,
+        gainNode: null,
+        noiseSource: null,
+        crackleTimer: null,
+        playing: false,
+
+        ensureContext() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return false;
+              this.ctx = new AudioCtx();
+              this.gainNode = this.ctx.createGain();
+              this.gainNode.gain.value = (Number(appData.volume) || 60) / 100;
+              this.gainNode.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
+        },
+
+        stop() {
+          this.playing = false;
+          if (this.crackleTimer) {
+            clearInterval(this.crackleTimer);
+            this.crackleTimer = null;
+          }
+          if (this.noiseSource) {
+            try {
+              this.noiseSource.stop();
+              this.noiseSource.disconnect();
+            } catch (_) {}
+            this.noiseSource = null;
+          }
+          syncControlsUI();
+        },
+
+        triggerFirePop() {
+          if (!this.playing || !this.ctx || !this.gainNode || appData.scene !== 'fireplace') return;
+          try {
+            const now = this.ctx.currentTime;
+            const len = Math.floor(this.ctx.sampleRate * 0.036);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              const env = Math.pow(1 - i / len, 2.4);
+              data[i] = (Math.random() * 2 - 1) * env * (0.45 + Math.random() * 0.55);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1350 + Math.random() * 1800;
+            bp.Q.value = 1.5;
+
+            const popGain = this.ctx.createGain();
+            popGain.gain.value = 0.16 + Math.random() * 0.2;
+
+            src.connect(bp);
+            bp.connect(popGain);
+            popGain.connect(this.gainNode);
+            src.start(now);
+          } catch (_) {}
+        },
+
+        start(scene) {
+          if (!this.ensureContext()) {
+            showToast('Tarayıcı Web Audio desteğini başlatamadı.');
+            return;
+          }
+          this.stop();
+          this.playing = true;
+          this.setVolume(appData.volume ?? 60);
+
+          try {
+            const sr = this.ctx.sampleRate;
+            const buf = this.ctx.createBuffer(1, sr * 3, sr);
+            const out = buf.getChannelData(0);
+            let prev = 0;
+
+            for (let i = 0; i < out.length; i++) {
+              const w = Math.random() * 2 - 1;
+              if (scene === 'fireplace') {
+                prev = (prev + 0.025 * w) / 1.025;
+                out[i] = prev * 2.8;
+              } else if (scene === 'rain') {
+                prev = (prev + 0.14 * w) / 1.14;
+                out[i] = prev * 1.9;
+              } else if (scene === 'cosmic') {
+                const mod = 0.65 + 0.35 * Math.sin((i / sr) * Math.PI * 0.5);
+                prev = (prev + 0.015 * w) / 1.015;
+                out[i] = prev * 3.0 * mod;
+              } else {
+                prev = (prev + 0.07 * w) / 1.07;
+                out[i] = prev * 1.4;
+              }
+            }
+
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+
+            const filter = this.ctx.createBiquadFilter();
+            if (scene === 'fireplace') {
+              filter.type = 'lowpass';
+              filter.frequency.value = 420;
+            } else if (scene === 'rain') {
+              filter.type = 'bandpass';
+              filter.frequency.value = 1150;
+              filter.Q.value = 0.65;
+            } else if (scene === 'cosmic') {
+              filter.type = 'lowpass';
+              filter.frequency.value = 210;
+            } else {
+              filter.type = 'highpass';
+              filter.frequency.value = 280;
+            }
+
+            src.connect(filter);
+            filter.connect(this.gainNode);
+            src.start();
+            this.noiseSource = src;
+
+            if (scene === 'fireplace') {
+              this.crackleTimer = setInterval(() => this.triggerFirePop(), 230);
+            }
+          } catch (_) {}
+
+          syncControlsUI();
+        },
+
+        setVolume(val) {
+          appData.volume = Number(val);
+          if (this.gainNode && this.ctx) {
+            this.gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, appData.volume / 100)), this.ctx.currentTime, 0.05);
+          }
+        }
+      };
+
+      // --- CANVAS PARTICLE LAYER ---
+      const ambCanvas = document.getElementById('ambienceCanvas');
+      const ambCtx = ambCanvas ? ambCanvas.getContext('2d') : null;
+      let particles = [];
+      let lastFrameTime = 0;
+
+      function rebuildParticles() {
+        const w = window.innerWidth || 360;
+        const h = window.innerHeight || 640;
+        const factor = (Number(appData.intensity) || 70) / 100;
+        const count = Math.max(14, Math.round(48 * factor));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          len: 12 + Math.random() * 16,
+          spd: 2 + Math.random() * 4,
+          r: 1.3 + Math.random() * 2.1,
+          a: 0.28 + Math.random() * 0.62,
+          drift: (Math.random() - 0.5) * 1.1
+        }));
+      }
+
+      function resizeCanvas() {
+        if (!ambCanvas || !ambCtx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = window.innerWidth || 360;
+        const h = window.innerHeight || 640;
+        ambCanvas.width = Math.floor(w * dpr);
+        ambCanvas.height = Math.floor(h * dpr);
+        ambCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rebuildParticles();
+      }
+
+      function renderAmbianceFrame(ts) {
+        if (ambCtx && (ts || 0) - lastFrameTime >= 32) {
+          lastFrameTime = ts || 0;
+          const w = window.innerWidth || 360;
+          const h = window.innerHeight || 640;
+          const factor = (Number(appData.intensity) || 70) / 100;
+          ambCtx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            if (appData.scene === 'rain') {
+              ambCtx.strokeStyle = `rgba(186, 230, 253, ${p.a * 0.72 * factor})`;
+              ambCtx.lineWidth = 1.3;
+              ambCtx.beginPath();
+              ambCtx.moveTo(p.x, p.y);
+              ambCtx.lineTo(p.x - p.len * 0.22, p.y + p.len);
+              ambCtx.stroke();
+
+              p.x -= 2.2 * factor;
+              p.y += (8.5 + p.spd * 1.6) * factor;
+              if (p.y > h || p.x < -20) {
+                p.x = Math.random() * (w + 120);
+                p.y = -20;
+              }
+            } else if (appData.scene === 'fireplace') {
+              ambCtx.fillStyle = `rgba(251, 191, 36, ${p.a * 0.85 * factor})`;
+              ambCtx.beginPath();
+              ambCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ambCtx.fill();
+
+              p.y -= (1.1 + p.spd * 0.45) * factor;
+              p.x += Math.sin(p.y * 0.025) * 0.85 + p.drift * 0.3;
+              if (p.y < -10) {
+                p.y = h + 10;
+                p.x = Math.random() * w;
+              }
+            } else if (appData.scene === 'cosmic') {
+              ambCtx.fillStyle = `rgba(224, 231, 255, ${p.a * factor})`;
+              ambCtx.beginPath();
+              ambCtx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+              ambCtx.fill();
+
+              p.x -= 0.25 * factor;
+              if (p.x < 0) p.x = w;
+            } else {
+              ambCtx.fillStyle = `rgba(254, 240, 138, ${p.a * 0.45 * factor})`;
+              ambCtx.beginPath();
+              ambCtx.arc(p.x, p.y, p.r * 1.05, 0, Math.PI * 2);
+              ambCtx.fill();
+
+              p.y -= 0.45 * factor;
+              p.x += 0.35 * factor;
+              if (p.y < 0) p.y = h;
+              if (p.x > w) p.x = 0;
+            }
+          }
+        }
+        requestAnimationFrame(renderAmbianceFrame);
+      }
+
+      // --- SPOTIFY MOOD PRESETS & CUSTOM PARSER ---
+      const MOOD_PRESETS = {
+        classical: {
+          caption: 'Şömine & Klasik Müzik',
+          embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX8NTLI2TtZa6?utm_source=generator&theme=0',
+          external: 'https://open.spotify.com/search/classical%20fireplace%20reading'
+        },
+        jazz: {
+          caption: 'Yağmurlu Gece & Caz',
+          embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DXbITWG1ZJKYt?utm_source=generator&theme=0',
+          external: 'https://open.spotify.com/search/rainy%20jazz%20night'
+        },
+        synth: {
+          caption: 'Kozmik Gece & Synth',
+          embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DXdLEN7aqioXM?utm_source=generator&theme=0',
+          external: 'https://open.spotify.com/search/cosmic%20synthwave%20space'
+        },
+        piano: {
+          caption: 'Sessiz Sabah & Sakin Piyano',
+          embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO?utm_source=generator&theme=0',
+          external: 'https://open.spotify.com/search/peaceful%20morning%20piano'
+        }
+      };
+
+      const SCENE_TO_MOOD = {
+        fireplace: 'classical',
+        rain: 'jazz',
+        cosmic: 'synth',
+        morning: 'piano'
+      };
+
+      function applyMood(moodKey) {
+        const preset = MOOD_PRESETS[moodKey] || MOOD_PRESETS.classical;
+        appData.selectedMood = moodKey;
+        appData.spotifyEmbed = preset.embed;
+        appData.spotifyExternal = preset.external;
+        appData.spotifyCaption = preset.caption;
+        saveData();
+        syncControlsUI();
+      }
+
+      function parseSpotifyUrlOrUri(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return null;
+        const uriMatch = text.match(/^spotify:(track|album|playlist|episode|show):([a-zA-Z0-9]+)/);
+        if (uriMatch) {
+          return {
+            embed: `https://open.spotify.com/embed/${uriMatch[1]}/${uriMatch[2]}?utm_source=generator&theme=0`,
+            external: `https://open.spotify.com/${uriMatch[1]}/${uriMatch[2]}`,
+            caption: `Özel Spotify (${uriMatch[1]})`
+          };
+        }
+        const urlMatch = text.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
+        if (urlMatch) {
+          return {
+            embed: `https://open.spotify.com/embed/${urlMatch[1]}/${urlMatch[2]}?utm_source=generator&theme=0`,
+            external: text,
+            caption: `Özel Spotify (${urlMatch[1]})`
+          };
+        }
+        return null;
+      }
+
+      function setScene(sceneName) {
+        const valid = ['fireplace', 'rain', 'cosmic', 'morning'].includes(sceneName) ? sceneName : 'fireplace';
+        appData.scene = valid;
+        const backdrop = document.getElementById('ambienceBackdrop');
+        if (backdrop) backdrop.className = `scene-${valid}`;
+
+        ['fireplace', 'rain', 'cosmic', 'morning'].forEach((sc) => {
+          const layer = document.getElementById(`layer-${sc}`);
+          if (layer) layer.classList.toggle('active', sc === valid);
+        });
+
+        const pillEmoji = document.getElementById('coffeePillEmoji');
+        const pillText = document.getElementById('coffeePillText');
+        if (valid === 'fireplace') {
+          if (pillEmoji) pillEmoji.textContent = '☕';
+          if (pillText) pillText.textContent = 'Sıcak kahve & şömine çıtırtısı';
+          document.documentElement.style.setProperty('--accent', '#f59e0b');
+        } else if (valid === 'rain') {
+          if (pillEmoji) pillEmoji.textContent = '🌧️';
+          if (pillText) pillText.textContent = 'Yağmur damlaları camda';
+          document.documentElement.style.setProperty('--accent', '#38bdf8');
+        } else if (valid === 'cosmic') {
+          if (pillEmoji) pillEmoji.textContent = '🌌';
+          if (pillText) pillText.textContent = 'Gece yarısı yıldız haritası';
+          document.documentElement.style.setProperty('--accent', '#a78bfa');
+        } else {
+          if (pillEmoji) pillEmoji.textContent = '☀️';
+          if (pillText) pillText.textContent = 'Sabah kahvesi & ilk ışık';
+          document.documentElement.style.setProperty('--accent', '#34d399');
+        }
+
+        if (appData.smartMusic && SCENE_TO_MOOD[valid]) {
+          const paired = MOOD_PRESETS[SCENE_TO_MOOD[valid]];
+          appData.selectedMood = SCENE_TO_MOOD[valid];
+          appData.spotifyEmbed = paired.embed;
+          appData.spotifyExternal = paired.external;
+          appData.spotifyCaption = paired.caption;
+        }
+
+        if (AudioScape.playing) {
+          AudioScape.start(valid);
+        }
+
+        rebuildParticles();
+        saveData();
+        syncControlsUI();
+      }
+
+      function syncControlsUI() {
+        const sceneLabels = {
+          fireplace: '🔥 Şömine & Kahve',
+          rain: '🌧️ Yağmurlu Gece',
+          cosmic: '🌌 Kozmik Gece',
+          morning: '☀️ Sessiz Sabah'
+        };
+        const soundLabels = {
+          fireplace: 'Ortam Sesi (Şömine Çıtırtısı)',
+          rain: 'Ortam Sesi (Yağmur Yağışı)',
+          cosmic: 'Ortam Sesi (Kozmik Rüzgâr)',
+          morning: 'Ortam Sesi (Sabah Esintisi)'
+        };
+
+        const topScene = document.getElementById('topSceneLabel');
+        if (topScene) topScene.textContent = sceneLabels[appData.scene] || '🔥 Şömine & Kahve';
+
+        const soundLabel = document.getElementById('soundNameLabel');
+        if (soundLabel) soundLabel.textContent = soundLabels[appData.scene] || 'Ortam Sesi';
+
+        document.querySelectorAll('.scene-btn').forEach((btn) => {
+          const active = btn.dataset.scene === appData.scene;
+          btn.className = `scene-btn p-2.5 rounded-2xl border text-left transition ${
+            active ? 'bg-amber-500/25 border-amber-300 shadow' : 'bg-black/25 border-white/15 hover:bg-white/10'
+          }`;
+        });
+
+        document.querySelectorAll('.view-mode-btn').forEach((btn) => {
+          const active = btn.dataset.viewMode === (appData.viewMode || 'raflar');
+          btn.className = `view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
+            active ? 'bg-amber-400 text-zinc-950' : 'text-zinc-200 hover:bg-white/10'
+          }`;
+        });
+
+        const syncBtn = document.getElementById('smartSyncBtn');
+        if (syncBtn) {
+          syncBtn.textContent = appData.smartMusic ? 'Akıllı Müzik: Açık' : 'Akıllı Müzik: Kapalı';
+          syncBtn.className = `px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition shrink-0 ${
+            appData.smartMusic ? 'bg-emerald-500/25 border-emerald-300/40 text-emerald-100' : 'bg-white/10 border-white/15 text-zinc-300'
+          }`;
+        }
+
+        const clarity = Math.max(15, Math.min(95, Number(appData.clarity ?? 85)));
+        const ratio = clarity / 100;
+        const shell = document.getElementById('pwaApp');
+        if (shell) {
+          shell.style.setProperty('--shell-alpha', (0.35 * (1 - ratio) + 0.06).toFixed(2));
+          shell.style.setProperty('--panel-alpha', (0.45 * (1 - ratio) + 0.12).toFixed(2));
+          shell.classList.toggle('cam-gibi', Boolean(appData.camGibi));
+        }
+
+        const camBtn = document.getElementById('camGibiToggleBtn');
+        if (camBtn) {
+          if (appData.camGibi) {
+            camBtn.textContent = 'Cam Gibi';
+            camBtn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-zinc-950 transition';
+            camBtn.style.backgroundColor = 'var(--accent)';
+          } else {
+            camBtn.textContent = 'Yarı Saydam';
+            camBtn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/15 text-zinc-200 border border-white/15 transition';
+            camBtn.style.backgroundColor = '';
+          }
+        }
+
+        const claritySlider = document.getElementById('claritySlider');
+        const clarityVal = document.getElementById('clarityValText');
+        if (claritySlider) claritySlider.value = clarity;
+        if (clarityVal) clarityVal.textContent = `${clarity}%`;
+
+        const intensity = Math.max(20, Math.min(100, Number(appData.intensity ?? 70)));
+        const intensitySlider = document.getElementById('intensitySlider');
+        const intensityVal = document.getElementById('intensityValText');
+        if (intensitySlider) intensitySlider.value = intensity;
+        if (intensityVal) intensityVal.textContent = `${intensity}%`;
+
+        const volume = Math.max(0, Math.min(100, Number(appData.volume ?? 60)));
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeVal = document.getElementById('volumeValText');
+        if (volumeSlider) volumeSlider.value = volume;
+        if (volumeVal) volumeVal.textContent = `${volume}%`;
+
+        const audioBtn = document.getElementById('audioToggleBtn');
+        if (audioBtn) {
+          if (AudioScape.playing) {
+            audioBtn.textContent = '⏸ Sesi Kapat';
+            audioBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 text-zinc-950 border border-emerald-200 transition shrink-0';
+          } else {
+            audioBtn.textContent = '▶ Sesi Aç';
+            audioBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition shrink-0';
+          }
+        }
+
+        const spText = document.getElementById('spotifyStatusText');
+        const spLink = document.getElementById('spotifyExternalLink');
+        const spFrame = document.getElementById('spotifyPlayerFrame');
+        if (spText) spText.textContent = appData.spotifyCaption || 'Spotify';
+        if (spLink) spLink.href = appData.spotifyExternal || 'https://open.spotify.com';
+        if (spFrame && appData.spotifyEmbed && spFrame.src !== appData.spotifyEmbed) {
+          spFrame.src = appData.spotifyEmbed;
+        }
+
+        document.querySelectorAll('.mood-chip').forEach((btn) => {
+          const active = btn.dataset.mood === appData.selectedMood;
+          btn.className = `mood-chip px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition ${
+            active ? 'bg-amber-400 text-zinc-950 border-amber-200' : 'bg-black/30 text-zinc-100 border-white/15 hover:bg-white/10'
+          }`;
+        });
+      }
+
+      // --- SPINE COLORS & LIBRARY RENDERER ---
+      const SPINE_STYLES = {
+        venom: 'linear-gradient(180deg, #18181b 0%, #09090b 78%, #312e81 100%)',
+        carnage: 'linear-gradient(180deg, #991b1b 0%, #450a0a 78%, #18181b 100%)',
+        spider: 'linear-gradient(180deg, #b91c1c 0%, #1e3a8a 65%, #0f172a 100%)',
+        ironman: 'linear-gradient(180deg, #991b1b 0%, #7f1d1d 70%, #b45309 100%)',
+        cap: 'linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 75%, #991b1b 100%)',
+        daredevil: 'linear-gradient(180deg, #b91c1c 0%, #7f1d1d 80%, #450a0a 100%)',
+        cosmic: 'linear-gradient(180deg, #312e81 0%, #1e1b4b 75%, #09090b 100%)',
+        gold: 'linear-gradient(180deg, #b45309 0%, #78350f 75%, #27272a 100%)',
+        'gold-hc': 'linear-gradient(180deg, #d97706 0%, #78350f 75%, #18181b 100%)',
+        emerald: 'linear-gradient(180deg, #047857 0%, #064e3b 78%, #09090b 100%)',
+        crimson: 'linear-gradient(180deg, #be123c 0%, #881337 78%, #18181b 100%)',
+        fire: 'linear-gradient(180deg, #ea580c 0%, #7c2d12 75%, #18181b 100%)',
+        xmen: 'linear-gradient(180deg, #ca8a04 0%, #1e3a8a 75%, #09090b 100%)',
+        batman: 'linear-gradient(180deg, #27272a 0%, #18181b 75%, #09090b 100%)',
+        'batman-hc': 'linear-gradient(180deg, #3f3f46 0%, #18181b 75%, #09090b 100%)',
+        nightwing: 'linear-gradient(180deg, #0369a1 0%, #0c4a6e 75%, #09090b 100%)',
+        superman: 'linear-gradient(180deg, #1d4ed8 0%, #1e40af 75%, #b91c1c 100%)',
+        lantern: 'linear-gradient(180deg, #15803d 0%, #14532d 75%, #052e16 100%)',
+        'lantern-gift': 'linear-gradient(180deg, #16a34a 0%, #14532d 75%, #052e16 100%)',
+        invincible: 'linear-gradient(180deg, #2563eb 0%, #facc15 52%, #18181b 100%)',
+        'emerald-issue': 'linear-gradient(180deg, #059669 0%, #064e3b 100%)',
+        'purple-issue': 'linear-gradient(180deg, #6b21a8 0%, #3b0764 100%)',
+        'crimson-issue': 'linear-gradient(180deg, #b91c1c 0%, #1e3a8a 100%)'
+      };
+
+      function compactSpineTitle(fullTitle) {
+        return String(fullTitle || '')
+          .replace(/\s*\([^)]*\)\s*/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function collectAllBooks() {
+        const list = [];
+        for (const box of appData.boxes) {
+          for (const it of box.items) {
+            list.push({
+              ...it,
+              boxId: box.id,
+              boxTitle: box.title
+            });
+          }
+        }
+        return list;
+      }
+
+      function renderLibraryView() {
+        const all = collectAllBooks();
+        const ownedCount = all.filter((x) => x.status !== 'Beklenen').length;
+        const expectedCount = all.filter((x) => x.status === 'Beklenen').length;
+        const badge = document.getElementById('topCountBadge');
+        if (badge) badge.textContent = `${ownedCount} Rafta • +${expectedCount} Hediyelik`;
+
+        const categories = ['Tümü', ...appData.boxes.map((b) => b.title)];
+        const chipsHost = document.getElementById('shelfCategoryChips');
+        if (chipsHost) {
+          chipsHost.innerHTML = categories.map((cat) => {
+            const active = appData.selectedShelfCategory === cat;
+            return `
+              <button
+                type="button"
+                data-shelf-cat="${esc(cat)}"
+                class="shelf-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border transition ${
+                  active ? 'text-zinc-950 border-transparent' : 'bg-black/30 text-zinc-200 border-white/15 hover:bg-white/10'
+                }"
+                style="${active ? 'background-color: var(--accent);' : ''}"
+              >
+                ${esc(cat)}
+              </button>
+            `;
+          }).join('');
+        }
+
+        const searchInput = document.getElementById('shelfSearchInput');
+        const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        const filtered = all.filter((bk) => {
+          const matchesCat = appData.selectedShelfCategory === 'Tümü' || bk.boxTitle === appData.selectedShelfCategory;
+          const matchesQuery =
+            !q ||
+            bk.title.toLowerCase().includes(q) ||
+            (bk.notes || '').toLowerCase().includes(q) ||
+            (bk.format || '').toLowerCase().includes(q) ||
+            bk.boxTitle.toLowerCase().includes(q);
+          return matchesCat && matchesQuery;
+        });
+
+        const countBadge = document.getElementById('filteredResultBadge');
+        if (countBadge) countBadge.textContent = `${filtered.length} sonuç`;
+
+        const host = document.getElementById('libraryViewHost');
+        if (!host) return;
+
+        if (filtered.length === 0) {
+          host.innerHTML = `<div class="rounded-2xl bg-black/30 p-6 text-center text-xs text-zinc-300">Aramaya uyan çizgi roman bulunamadı.</div>`;
+          return;
+        }
+
+        const mode = appData.viewMode || 'raflar';
+
+        if (mode === 'liste') {
+          host.innerHTML = `
+            <div class="rounded-2xl bg-black/30 border border-white/15 divide-y divide-white/10">
+              ${filtered.map((bk) => `
+                <div class="p-3 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    data-edit-book="${esc(bk.boxId)}::${esc(bk.id)}"
+                    class="flex items-center gap-3 min-w-0 flex-1 text-left"
+                  >
+                    ${
+                      bk.photo
+                        ? `<img src="${bk.photo}" alt="${esc(bk.title)}" class="w-10 h-14 rounded-lg object-cover border border-white/20 shrink-0" />`
+                        : `<div class="w-10 h-14 rounded-lg border border-white/20 flex items-center justify-center text-xs font-extrabold text-white shrink-0" style="background: ${SPINE_STYLES[bk.spineStyle] || SPINE_STYLES.gold};">${bk.status === 'Beklenen' ? '🎁' : '📖'}</div>`
+                    }
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-extrabold text-white truncate">${esc(bk.title)}</div>
+                      <div class="text-[10px] text-zinc-300/80 truncate mt-0.5">
+                        ${esc(bk.boxTitle)} • ${esc(bk.format || 'Cilt')} • ${bk.status === 'Beklenen' ? '🎁 Beklenen' : '📚 Rafta'}
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    data-edit-book="${esc(bk.boxId)}::${esc(bk.id)}"
+                    class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-amber-200 shrink-0 transition"
+                  >
+                    Düzenle
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        if (mode === 'kartlar') {
+          host.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${filtered.map((bk) => `
+                <article class="rounded-2xl bg-black/35 border border-white/15 p-3 flex flex-col justify-between gap-2.5">
+                  <div class="flex items-start gap-3">
+                    ${
+                      bk.photo
+                        ? `<img src="${bk.photo}" alt="${esc(bk.title)}" class="w-14 h-20 rounded-xl object-cover border border-white/20 shrink-0" />`
+                        : `<div class="w-14 h-20 rounded-xl border border-white/20 flex flex-col items-center justify-center text-white shrink-0 px-1 text-center" style="background: ${SPINE_STYLES[bk.spineStyle] || SPINE_STYLES.gold};">
+                            <span class="text-base">${bk.status === 'Beklenen' ? '🎁' : '📚'}</span>
+                            <span class="text-[9px] font-bold mt-1 opacity-90">${esc(bk.format || 'Cilt')}</span>
+                          </div>`
+                    }
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[10px] font-bold text-amber-300 truncate">${esc(bk.boxTitle)}</div>
+                      <h3 class="text-xs font-extrabold text-white leading-snug mt-0.5">${esc(bk.title)}</h3>
+                      <p class="text-[10px] text-zinc-300/80 mt-1 line-clamp-2">${esc(bk.notes || 'Not yok')}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                    <span class="text-[10px] font-semibold ${bk.status === 'Beklenen' ? 'text-emerald-300' : 'text-zinc-300'}">
+                      ${bk.status === 'Beklenen' ? '🎁 Yılbaşı Hediyesi' : '📚 Koleksiyonda'}
+                    </span>
+                    <button
+                      type="button"
+                      data-edit-book="${esc(bk.boxId)}::${esc(bk.id)}"
+                      class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-300/30 text-[10px] font-extrabold transition"
+                    >
+                      Düzenle / Foto
+                    </button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        // Default 'raflar': Wooden shelves with vertical comic spines
+        const perShelf = 12;
+        const shelves = [];
+        for (let i = 0; i < filtered.length; i += perShelf) {
+          shelves.push(filtered.slice(i, i + perShelf));
+        }
+
+        host.innerHTML = shelves.map((books, shelfIndex) => `
+          <div class="wood-shelf-unit">
+            <div class="flex items-center justify-between px-3 pt-2 text-[10px] text-amber-200/80 font-semibold">
+              <span>RAF #${shelfIndex + 1}</span>
+              <span class="mono">${books.length} cilt/sayı</span>
+            </div>
+            <div class="books-row">
+              ${books.map((bk) => {
+                const bg = SPINE_STYLES[bk.spineStyle] || SPINE_STYLES.gold;
+                const isHC = /sert kapak/i.test(bk.format || '') || /sert kapak/i.test(bk.title || '');
+                const isIssue = /tekli|one-shot|özel sayı/i.test(bk.format || '');
+                const isGift = bk.status === 'Beklenen';
+                const classes = [
+                  'comic-spine',
+                  isHC ? 'hardcover' : '',
+                  isIssue ? 'issue' : '',
+                  isGift ? 'expected-spine' : ''
+                ].filter(Boolean).join(' ');
+                const capText = isGift ? '🎁' : isHC ? 'HC' : isIssue ? '#1' : 'CİLT';
+
+                return `
+                  <button
+                    type="button"
+                    data-edit-book="${esc(bk.boxId)}::${esc(bk.id)}"
+                    class="${classes}"
+                    style="background: ${bg};"
+                    title="${esc(bk.title)}"
+                  >
+                    ${
+                      bk.photo
+                        ? `<img src="${bk.photo}" alt="${esc(bk.title)}" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" />`
+                        : ''
+                    }
+                    <span class="spine-cap-band relative z-10">${capText}</span>
+                    <span class="spine-vertical-title relative z-10">${esc(compactSpineTitle(bk.title))}</span>
+                    <span class="spine-foot-mark relative z-10"></span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="wooden-plank"></div>
+          </div>
+        `).join('');
+      }
+
+      // --- LONG BOXES RENDERER ---
+      function renderLongBoxes() {
+        const listEl = document.getElementById('longBoxesList');
+        if (!listEl) return;
+
+        listEl.innerHTML = appData.boxes.map((box) => {
+          const count = box.items.length;
+          const cap = Math.max(1, Number(box.capacity) || 20);
+          const pct = Math.min(100, Math.round((count / cap) * 100));
+          const pips = Math.min(18, count);
+
+          const drawer = box.isOpen
+            ? `
+              <div class="mt-3 pt-3 border-t border-white/15 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-amber-200">
+                    Kutu İçeriği (${count} parça • %${pct} dolu)
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <label class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white cursor-pointer transition">
+                      📷 Kutu Foto
+                      <input type="file" accept="image/*" class="hidden box-photo-upload" data-box-id="${esc(box.id)}" />
+                    </label>
+                    <button
+                      type="button"
+                      data-add-to-box="${esc(box.id)}"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-zinc-950 transition"
+                      style="background-color: var(--accent);"
+                    >
+                      + Parça Ekle
+                    </button>
+                  </div>
+                </div>
+
+                ${
+                  box.items.length === 0
+                    ? `<div class="text-xs text-zinc-300/80 py-3 text-center rounded-xl bg-black/25">Bu kutuda henüz parça yok.</div>`
+                    : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${box.items.map((it) => `
+                          <button
+                            type="button"
+                            data-edit-book="${esc(box.id)}::${esc(it.id)}"
+                            class="w-full text-left p-2.5 rounded-xl bg-black/30 hover:bg-black/45 border border-white/15 flex items-center gap-2.5 transition"
+                          >
+                            ${
+                              it.photo
+                                ? `<img src="${it.photo}" alt="${esc(it.title)}" class="w-10 h-12 rounded-lg object-cover border border-white/20 shrink-0" />`
+                                : `<div class="w-10 h-12 rounded-lg bg-amber-500/15 border border-amber-300/25 flex items-center justify-center text-sm shrink-0">${it.status === 'Beklenen' ? '🎁' : '📖'}</div>`
+                            }
+                            <div class="min-w-0 flex-1">
+                              <div class="text-xs font-bold text-white truncate">${esc(it.title)}</div>
+                              <div class="text-[10px] text-zinc-300/80 truncate mt-0.5">
+                                ${it.status === 'Beklenen' ? '🎁 Beklenen Hediyelik' : esc(it.format || 'Cilt')} • ${esc(it.notes || '')}
+                              </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-amber-300 shrink-0">Düzenle</span>
+                          </button>
+                        `).join('')}
+                      </div>`
+                }
+              </div>
+            `
+            : '';
+
+          return `
+            <article class="rounded-2xl bg-black/25 border border-white/15 p-3.5">
+              <button
+                type="button"
+                data-toggle-longbox="${esc(box.id)}"
+                class="w-full flex items-center justify-between gap-2 text-left"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  ${
+                    box.photo
+                      ? `<img src="${box.photo}" alt="${esc(box.title)}" class="w-11 h-11 rounded-xl object-cover border border-white/25 shrink-0" />`
+                      : `<div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-300/30 flex items-center justify-center text-xl shrink-0">${esc(box.icon || '📦')}</div>`
+                  }
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold text-white truncate">${esc(box.title)}</div>
+                    <div class="text-[11px] text-zinc-200/85 mono">
+                      ${count} / ${cap} parça • %${pct} dolu • ${box.isOpen ? 'Açık ▲' : 'Açmak İçin Dokun ▼'}
+                    </div>
+                  </div>
+                </div>
+              </button>
+
+              <div class="mt-2.5">
+                <div class="long-box-gauge">
+                  <div class="long-box-bar" style="width: ${pct}%;">
+                    ${Array.from({ length: pips }).map(() => `<span class="box-slot-pip"></span>`).join('')}
+                  </div>
+                </div>
+              </div>
+
+              ${drawer}
+            </article>
+          `;
+        }).join('');
+      }
+
+      // --- CANVAS IMAGE RESIZING (MAX 540px, JPEG 0.72) ---
+      function compressImageFile(file, done) {
+        if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          showToast('Lütfen geçerli bir fotoğraf dosyası seç.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const rawSrc = String(reader.result || '');
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxSide = 540;
+              let w = img.width || 1;
+              let h = img.height || 1;
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) {
+                  h = Math.max(1, Math.round((h * maxSide) / w));
+                  w = maxSide;
+                } else {
+                  w = Math.max(1, Math.round((w * maxSide) / h));
+                  h = maxSide;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (ctx) {
+                ctx.drawImage(img, 0, 0, w, h);
+                done(canvas.toDataURL('image/jpeg', 0.72));
+                return;
+              }
+            } catch (_) {}
+            done(rawSrc);
+          };
+          img.onerror = () => done(rawSrc);
+          img.src = rawSrc;
+        };
+        reader.onerror = () => showToast('Fotoğraf okunamadı.');
+        reader.readAsDataURL(file);
+      }
+
+      // --- ADD / EDIT / DELETE ITEM MODAL ---
+      function fillBoxSelect(selectedId) {
+        const sel = document.getElementById('editTargetBoxId');
+        if (!sel) return;
+        sel.innerHTML = appData.boxes
+          .map((b) => `<option value="${esc(b.id)}" ${b.id === selectedId ? 'selected' : ''}>${esc(b.icon || '📦')} ${esc(b.title)}</option>`)
+          .join('');
+      }
+
+      function openComicModal(boxId, itemId) {
+        const modal = document.getElementById('comicEditorModal');
+        const heading = document.getElementById('comicEditorHeading');
+        const delBtn = document.getElementById('deleteComicBtn');
+        const previewBox = document.getElementById('editPhotoPreviewBox');
+        const previewImg = document.getElementById('editPhotoPreviewImg');
+        const form = document.getElementById('comicEditorForm');
+        if (!modal || !form) return;
+
+        form.reset();
+        const fileInput = document.getElementById('editItemPhoto');
+        if (fileInput) fileInput.value = '';
+
+        let existing = null;
+        let activeBoxId = boxId || (appData.boxes[0] ? appData.boxes[0].id : 'marvel');
+
+        if (boxId && itemId) {
+          const srcBox = appData.boxes.find((b) => b.id === boxId);
+          if (srcBox) {
+            existing = srcBox.items.find((it) => it.id === itemId) || null;
+            activeBoxId = srcBox.id;
+          }
+        }
+
+        fillBoxSelect(activeBoxId);
+
+        if (existing) {
+          if (heading) heading.textContent = 'Kitabı Düzenle';
+          if (delBtn) delBtn.classList.remove('hidden');
+          document.getElementById('editSourceBoxId').value = activeBoxId;
+          document.getElementById('editItemId').value = existing.id;
+          document.getElementById('editItemTitle').value = existing.title || '';
+          document.getElementById('editItemFormat').value = existing.format || 'Cilt';
+          document.getElementById('editItemStatus').value = existing.status || 'Rafta';
+          document.getElementById('editItemNotes').value = existing.notes || '';
+          document.getElementById('editExistingPhoto').value = existing.photo || '';
+
+          if (existing.photo && previewBox && previewImg) {
+            previewImg.src = existing.photo;
+            previewBox.classList.remove('hidden');
+          } else if (previewBox && previewImg) {
+            previewImg.src = '';
+            previewBox.classList.add('hidden');
+          }
+        } else {
+          if (heading) heading.textContent = 'Yeni Kitap Ekle';
+          if (delBtn) delBtn.classList.add('hidden');
+          document.getElementById('editSourceBoxId').value = '';
+          document.getElementById('editItemId').value = '';
+          document.getElementById('editExistingPhoto').value = '';
+          document.getElementById('editItemStatus').value = activeBoxId === 'yilbasi-hediyesi' ? 'Beklenen' : 'Rafta';
+          if (previewBox && previewImg) {
+            previewImg.src = '';
+            previewBox.classList.add('hidden');
+          }
+        }
+
+        modal.classList.remove('hidden');
+      }
+
+      // --- PWA MANIFEST & INSTALL PROMPT ---
+      let deferredInstallPrompt = null;
+
+      function setupPwa() {
+        try {
+          const manifestObj = {
+            name: "Zeynel'in Çizgi Roman Kütüphanesi",
+            short_name: 'Çizgi Kütüphane',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#090b10',
+            theme_color: '#140d08',
+            icons: [
+              {
+                src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#140d08"/><text x="64" y="84" font-size="64" text-anchor="middle">📚</text></svg>'),
+                sizes: '128x128',
+                type: 'image/svg+xml'
+              }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          let link = document.querySelector('link[rel="manifest"]');
+          if (!link) {
+            link = document.createElement('link');
+            link.rel = 'manifest';
+            document.head.appendChild(link);
+          }
+          link.href = manifestUrl;
+        } catch (_) {}
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+
+        const installBtn = document.getElementById('pwaInstallBtn');
+        if (installBtn) {
+          installBtn.addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              await deferredInstallPrompt.userChoice.catch(() => {});
+              deferredInstallPrompt = null;
+            } else {
+              showToast("Chrome sağ üst (⋮) menüden 'Ana ekrana ekle' veya 'Uygulamayı yükle' seç.");
+            }
+          });
+        }
+      }
+
+      // --- EVENT LISTENERS ---
+      function bindEvents() {
+        const camBtn = document.getElementById('camGibiToggleBtn');
+        if (camBtn) {
+          camBtn.addEventListener('click', () => {
+            appData.camGibi = !appData.camGibi;
+            saveData();
+            syncControlsUI();
+          });
+        }
+
+        const setPureMode = (enabled) => {
+          const shell = document.getElementById('pwaApp');
+          const exitBox = document.getElementById('pureBackdropExit');
+          if (shell) shell.classList.toggle('pure-backdrop', enabled);
+          if (exitBox) exitBox.classList.toggle('hidden', !enabled);
+        };
+
+        const pureTop = document.getElementById('pureScreenBtn');
+        const pureCard = document.getElementById('pureFromCardBtn');
+        const pureExit = document.getElementById('exitPureBackdropBtn');
+        if (pureTop) pureTop.addEventListener('click', () => setPureMode(true));
+        if (pureCard) pureCard.addEventListener('click', () => setPureMode(true));
+        if (pureExit) pureExit.addEventListener('click', () => setPureMode(false));
+
+        document.querySelectorAll('.scene-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setScene(btn.dataset.scene));
+        });
+
+        document.querySelectorAll('.view-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appData.viewMode = btn.dataset.viewMode;
+            saveData();
+            syncControlsUI();
+            renderLibraryView();
+          });
+        });
+
+        const openNewBtn = document.getElementById('openNewComicBtn');
+        const inlineAddBtn = document.getElementById('inlineAddComicBtn');
+        if (openNewBtn) openNewBtn.addEventListener('click', () => openComicModal('', ''));
+        if (inlineAddBtn) inlineAddBtn.addEventListener('click', () => openComicModal('', ''));
+
+        const closeComicBtn = document.getElementById('closeComicEditorBtn');
+        if (closeComicBtn) {
+          closeComicBtn.addEventListener('click', () => {
+            const modal = document.getElementById('comicEditorModal');
+            if (modal) modal.classList.add('hidden');
+          });
+        }
+
+        const comicPhotoInput = document.getElementById('editItemPhoto');
+        if (comicPhotoInput) {
+          comicPhotoInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, (dataUrl) => {
+              document.getElementById('editExistingPhoto').value = dataUrl;
+              const img = document.getElementById('editPhotoPreviewImg');
+              const box = document.getElementById('editPhotoPreviewBox');
+              if (img) img.src = dataUrl;
+              if (box) box.classList.remove('hidden');
+            });
+          });
+        }
+
+        const deleteBtn = document.getElementById('deleteComicBtn');
+        if (deleteBtn) {
+          deleteBtn.addEventListener('click', () => {
+            const srcBoxId = document.getElementById('editSourceBoxId').value;
+            const itemId = document.getElementById('editItemId').value;
+            if (!srcBoxId || !itemId) return;
+            const box = appData.boxes.find((b) => b.id === srcBoxId);
+            if (!box) return;
+            box.items = box.items.filter((it) => it.id !== itemId);
+            saveData();
+            document.getElementById('comicEditorModal').classList.add('hidden');
+            renderLibraryView();
+            renderLongBoxes();
+            showToast('Kitap silindi.');
+          });
+        }
+
+        const comicForm = document.getElementById('comicEditorForm');
+        if (comicForm) {
+          comicForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const srcBoxId = document.getElementById('editSourceBoxId').value;
+            const itemId = document.getElementById('editItemId').value;
+            const targetBoxId = document.getElementById('editTargetBoxId').value;
+            const title = document.getElementById('editItemTitle').value.trim();
+            const format = document.getElementById('editItemFormat').value;
+            const status = document.getElementById('editItemStatus').value;
+            const notes = document.getElementById('editItemNotes').value.trim();
+            const photo = document.getElementById('editExistingPhoto').value || '';
+
+            const targetBox = appData.boxes.find((b) => b.id === targetBoxId) || appData.boxes[0];
+            if (!title || !targetBox) return;
+
+            let spineStyle = status === 'Beklenen' ? 'lantern-gift' : 'gold';
+            if (srcBoxId && itemId) {
+              const oldBox = appData.boxes.find((b) => b.id === srcBoxId);
+              const oldItem = oldBox ? oldBox.items.find((x) => x.id === itemId) : null;
+              if (oldItem && oldItem.spineStyle) spineStyle = oldItem.spineStyle;
+              if (oldBox) oldBox.items = oldBox.items.filter((x) => x.id !== itemId);
+              targetBox.items.push(makeItem(itemId, title, format, status, notes, spineStyle, photo));
+              showToast(`"${title}" güncellendi.`);
+            } else {
+              targetBox.items.push(makeItem('it-' + Date.now(), title, format, status, notes, spineStyle, photo));
+              showToast(`"${title}" eklendi.`);
+            }
+
+            targetBox.isOpen = true;
+            saveData();
+            document.getElementById('comicEditorModal').classList.add('hidden');
+            renderLibraryView();
+            renderLongBoxes();
+          });
+        }
+
+        const smartBtn = document.getElementById('smartSyncBtn');
+        if (smartBtn) {
+          smartBtn.addEventListener('click', () => {
+            appData.smartMusic = !appData.smartMusic;
+            if (appData.smartMusic && SCENE_TO_MOOD[appData.scene]) {
+              applyMood(SCENE_TO_MOOD[appData.scene]);
+            } else {
+              saveData();
+              syncControlsUI();
+            }
+          });
+        }
+
+        const claritySlider = document.getElementById('claritySlider');
+        if (claritySlider) {
+          claritySlider.addEventListener('input', (e) => {
+            appData.clarity = Number(e.target.value);
+            saveData();
+            syncControlsUI();
+          });
+        }
+
+        const intensitySlider = document.getElementById('intensitySlider');
+        if (intensitySlider) {
+          intensitySlider.addEventListener('input', (e) => {
+            appData.intensity = Number(e.target.value);
+            rebuildParticles();
+            saveData();
+            syncControlsUI();
+          });
+        }
+
+        const volumeSlider = document.getElementById('volumeSlider');
+        if (volumeSlider) {
+          volumeSlider.addEventListener('input', (e) => {
+            AudioScape.setVolume(Number(e.target.value));
+            saveData();
+            syncControlsUI();
+          });
+        }
+
+        const audioToggle = document.getElementById('audioToggleBtn');
+        if (audioToggle) {
+          audioToggle.addEventListener('click', () => {
+            if (AudioScape.playing) AudioScape.stop();
+            else AudioScape.start(appData.scene);
+          });
+        }
+
+        document.querySelectorAll('.mood-chip').forEach((btn) => {
+          btn.addEventListener('click', () => applyMood(btn.dataset.mood));
+        });
+
+        const spotifyApply = document.getElementById('spotifyApplyBtn');
+        if (spotifyApply) {
+          spotifyApply.addEventListener('click', () => {
+            const input = document.getElementById('spotifyCustomInput');
+            const parsed = parseSpotifyUrlOrUri(input ? input.value : '');
+            if (!parsed) {
+              showToast('Geçerli bir Spotify şarkı, albüm, liste linki veya spotify:... URI gir.');
+              return;
+            }
+            appData.selectedMood = 'custom';
+            appData.spotifyEmbed = parsed.embed;
+            appData.spotifyExternal = parsed.external;
+            appData.spotifyCaption = parsed.caption;
+            saveData();
+            syncControlsUI();
+            showToast('Spotify bağlantısı güncellendi.');
+          });
+        }
+
+        const searchInput = document.getElementById('shelfSearchInput');
+        if (searchInput) searchInput.addEventListener('input', renderLibraryView);
+
+        const chipsHost = document.getElementById('shelfCategoryChips');
+        if (chipsHost) {
+          chipsHost.addEventListener('click', (e) => {
+            const btn = e.target.closest('.shelf-cat-btn');
+            if (!btn) return;
+            appData.selectedShelfCategory = btn.dataset.shelfCat;
+            saveData();
+            renderLibraryView();
+          });
+        }
+
+        const libHost = document.getElementById('libraryViewHost');
+        if (libHost) {
+          libHost.addEventListener('click', (e) => {
+            const target = e.target.closest('[data-edit-book]');
+            if (!target) return;
+            const parts = String(target.dataset.editBook).split('::');
+            openComicModal(parts[0] || '', parts[1] || '');
+          });
+        }
+
+        const boxesHost = document.getElementById('longBoxesList');
+        if (boxesHost) {
+          boxesHost.addEventListener('click', (e) => {
+            const toggleBtn = e.target.closest('[data-toggle-longbox]');
+            if (toggleBtn) {
+              const box = appData.boxes.find((b) => b.id === toggleBtn.dataset.toggleLongbox);
+              if (box) {
+                box.isOpen = !box.isOpen;
+                saveData();
+                renderLongBoxes();
+              }
+              return;
+            }
+
+            const addBtn = e.target.closest('[data-add-to-box]');
+            if (addBtn) {
+              openComicModal(addBtn.dataset.addToBox, '');
+              return;
+            }
+
+            const editBtn = e.target.closest('[data-edit-book]');
+            if (editBtn) {
+              const parts = String(editBtn.dataset.editBook).split('::');
+              openComicModal(parts[0] || '', parts[1] || '');
+            }
+          });
+
+          boxesHost.addEventListener('change', (e) => {
+            const up = e.target.closest('.box-photo-upload');
+            if (!up) return;
+            const box = appData.boxes.find((b) => b.id === up.dataset.boxId);
+            const file = up.files && up.files[0];
+            if (!box || !file) return;
+            compressImageFile(file, (dataUrl) => {
+              box.photo = dataUrl;
+              saveData();
+              renderLongBoxes();
+              showToast('Kutu fotoğrafı eklendi.');
+            });
+          });
+        }
+
+        const openCreateBox = document.getElementById('openCreateBoxBtn');
+        const closeCreateBox = document.getElementById('closeCreateBoxBtn');
+        if (openCreateBox) {
+          openCreateBox.addEventListener('click', () => {
+            const m = document.getElementById('createBoxModal');
+            if (m) m.classList.remove('hidden');
+          });
+        }
+        if (closeCreateBox) {
+          closeCreateBox.addEventListener('click', () => {
+            const m = document.getElementById('createBoxModal');
+            if (m) m.classList.add('hidden');
+          });
+        }
+
+        const createBoxForm = document.getElementById('createBoxForm');
+        if (createBoxForm) {
+          createBoxForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('createBoxTitle').value.trim();
+            const capacity = Math.max(4, Number(document.getElementById('createBoxCap').value) || 20);
+            const icon = (document.getElementById('createBoxIcon').value || '📦').trim();
+            const photoInput = document.getElementById('createBoxPhoto');
+            const file = photoInput && photoInput.files ? photoInput.files[0] : null;
+            if (!title) return;
+
+            const finalizeBox = (photoUrl) => {
+              appData.boxes.push({
+                id: 'box-' + Date.now(),
+                title,
+                icon,
+                capacity,
+                isOpen: true,
+                photo: photoUrl || '',
+                items: []
+              });
+              saveData();
+              renderLibraryView();
+              renderLongBoxes();
+              createBoxForm.reset();
+              document.getElementById('createBoxModal').classList.add('hidden');
+              showToast('Yeni uzun kutu eklendi.');
+            };
+
+            if (file) compressImageFile(file, finalizeBox);
+            else finalizeBox('');
+          });
+        }
+
+        const resetBtn = document.getElementById('resetCollectionBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            AudioScape.stop();
+            appData = createInitialData();
+            saveData();
+            setScene(appData.scene);
+            renderLibraryView();
+            renderLongBoxes();
+            showToast('46 mevcut ve +3 beklenen parça listesi sıfırlandı.');
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('resize', resizeCanvas);
+        setupPwa();
+        bindEvents();
+        resizeCanvas();
+        setScene(appData.scene);
+        renderLibraryView();
+        renderLongBoxes();
+        requestAnimationFrame(renderAmbianceFrame);
+      });
+    })();
+  </script>
+</body>
+</html>
