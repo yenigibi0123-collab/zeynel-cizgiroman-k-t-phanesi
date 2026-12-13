@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#140d08" />
+  <title>Zeynel'in Çizgi Roman Kütüphanesi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #07090f;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --shell-glass-alpha: 0.16;
+      --panel-glass-alpha: 0.22;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Full-viewport ambient visual backdrop */
+    #ambienceStage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: background 0.65s ease;
+    }
+
+    .scene-fireplace {
+      background:
+        radial-gradient(circle at 50% 78%, rgba(255, 122, 24, 0.36), rgba(180, 52, 9, 0.16) 36%, transparent 68%),
+        radial-gradient(circle at 82% 66%, rgba(245, 158, 11, 0.16), transparent 40%),
+        linear-gradient(180deg, #1b100a 0%, #100906 58%, #070504 100%);
+    }
+
+    .scene-rain {
+      background:
+        radial-gradient(circle at 25% 18%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 75% 28%, rgba(99, 102, 241, 0.14), transparent 48%),
+        linear-gradient(180deg, #0b1324 0%, #09101d 55%, #050811 100%);
+    }
+
+    .scene-cosmic {
+      background:
+        radial-gradient(circle at 20% 22%, rgba(139, 92, 246, 0.24), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(34, 211, 238, 0.16), transparent 48%),
+        linear-gradient(180deg, #09071a 0%, #060612 60%, #04040a 100%);
+    }
+
+    .scene-morning {
+      background:
+        radial-gradient(circle at 76% 18%, rgba(251, 191, 36, 0.24), transparent 45%),
+        radial-gradient(circle at 22% 26%, rgba(52, 211, 153, 0.14), transparent 46%),
+        linear-gradient(180deg, #151c26 0%, #0e141c 58%, #090d12 100%);
+    }
+
+    .hearth-glow {
+      position: absolute;
+      left: 50%;
+      bottom: 6%;
+      width: min(82vw, 480px);
+      height: min(38vh, 250px);
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(255, 145, 36, 0.55), rgba(239, 68, 68, 0.22) 48%, transparent 74%);
+      filter: blur(26px);
+      animation: hearthPulse 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes hearthPulse {
+      0% { transform: translateX(-50%) scale(0.96); opacity: 0.78; }
+      100% { transform: translateX(-50%) scale(1.06); opacity: 1; }
+    }
+
+    .coffee-mug-accent {
+      position: absolute;
+      right: max(12px, 4vw);
+      bottom: max(76px, 11vh);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(15, 11, 8, 0.45);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      backdrop-filter: blur(6px);
+      font-size: 11px;
+      color: #fde68a;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .scene-fireplace .coffee-mug-accent,
+    .scene-morning .coffee-mug-accent {
+      opacity: 0.92;
+      transform: translateY(0);
+    }
+
+    #ambienceCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Android shell with "Cam Gibi" glass transparency */
+    .android-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      max-width: 980px;
+      margin: 0 auto;
+      background-color: rgba(9, 12, 20, var(--shell-glass-alpha));
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      transition: background-color 0.25s ease, backdrop-filter 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .android-shell.window-clear {
+      background-color: rgba(8, 11, 18, var(--shell-glass-alpha)) !important;
+      backdrop-filter: blur(0px) !important;
+      -webkit-backdrop-filter: blur(0px) !important;
+    }
+
+    .glass-panel {
+      background-color: rgba(14, 18, 28, var(--panel-glass-alpha));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .android-shell.window-clear .glass-panel {
+      background-color: rgba(10, 13, 22, var(--panel-glass-alpha)) !important;
+      border-color: rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+
+    .android-shell.pure-glass-mode > :not(#pureGlassExitBar) {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Long comic box fill gauge */
+    .long-box-track {
+      position: relative;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .long-box-fill {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.78), rgba(251, 191, 36, 0.95));
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      gap: 4px;
+    }
+
+    .spine-slot {
+      width: 7px;
+      height: 22px;
+      border-radius: 2px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      flex-shrink: 0;
+    }
+
+    /* Wooden / dark bookshelf shelf strip */
+    .bookshelf-wood {
+      background: linear-gradient(180deg, rgba(120, 72, 36, 0.78) 0%, rgba(74, 42, 18, 0.92) 65%, rgba(42, 22, 9, 0.98) 100%);
+      border-top: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .cozy-slider {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport visual ambiance layer -->
+  <div id="ambienceStage" class="scene-fireplace" aria-hidden="true">
+    <canvas id="ambienceCanvas"></canvas>
+    <div class="hearth-glow"></div>
+    <div class="coffee-mug-accent">
+      <span>☕</span>
+      <span id="coffeeStatusText">Taze kahve hazır • Okuma köşesi</span>
+    </div>
+  </div>
+
+  <!-- Android PWA Application Shell -->
+  <div id="androidApp" class="android-shell">
+    <!-- Pure Ambiance "Cam Gibi" Exit Button -->
+    <div id="pureGlassExitBar" class="hidden fixed top-4 right-4 z-50">
+      <button
+        id="exitPureGlassBtn"
+        type="button"
+        class="px-4 py-2 rounded-full bg-black/60 hover:bg-black/80 text-white text-xs font-bold border border-white/30 backdrop-blur-md shadow-lg transition"
+      >
+        ✦ Arayüze Dön
+      </button>
+    </div>
+
+    <!-- Top Status & Header Bar -->
+    <header class="sticky top-0 z-20 px-3 sm:px-5 pt-3 pb-2.5 glass-panel border-b border-white/15">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">
+            📚
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+              Zeynel'in Çizgi Roman Kütüphanesi
+            </h1>
+            <div class="flex items-center gap-2 text-[11px] text-zinc-200/85 truncate">
+              <span id="headerCollectionCount" class="mono text-amber-300 font-semibold">46 Rafta • +3 Hediyelik</span>
+              <span>•</span>
+              <span id="headerSceneBadge" class="truncate">🔥 Şömine &amp; Kahve</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="windowClearToggle"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-[11px] font-bold text-zinc-950 transition shrink-0"
+            style="background-color: var(--accent);"
+            title="Ekranı cam gibi şeffaf yap"
+          >
+            Cam Gibi
+          </button>
+          <button
+            id="pureGlassQuickBtn"
+            type="button"
+            class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs transition"
+            title="Tam ekran ambiyans görünümü"
+          >
+            🪟
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="grid grid-cols-3 gap-1.5 mt-2.5" aria-label="Ana sekmeler">
+        <button
+          type="button"
+          data-tab="boxes"
+          class="nav-tab py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
+        >
+          <span>📦</span>
+          <span>Kutular</span>
+        </button>
+        <button
+          type="button"
+          data-tab="ambience"
+          class="nav-tab py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
+        >
+          <span>🎧</span>
+          <span>Ambiyans &amp; Müzik</span>
+        </button>
+        <button
+          type="button"
+          data-tab="library"
+          class="nav-tab py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
+        >
+          <span>🏛️</span>
+          <span>Kütüphane</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 px-3 sm:px-5 py-4 space-y-4 pb-24">
+      <!-- TAB 1: LONG COMIC STORAGE BOXES -->
+      <section id="tab-boxes" class="tab-panel space-y-4">
+        <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Uzun Koleksiyon Kutuları</h2>
+            <p class="text-[11px] text-zinc-200/80">
+              Kutuya dokunarak kapağını aç, yeni sayı/cilt ekledikçe kutunun dolduğunu gör.
+            </p>
+          </div>
+          <button
+            id="openNewBoxModalBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-zinc-950 shadow transition hover:brightness-110"
+            style="background-color: var(--accent);"
+          >
+            + Yeni Kutu
+          </button>
+        </div>
+
+        <div id="boxesContainer" class="space-y-3.5"></div>
+      </section>
+
+      <!-- TAB 2: AMBIANCE, REALISTIC SOUND TEXTURES & SPOTIFY -->
+      <section id="tab-ambience" class="tab-panel hidden space-y-4">
+        <!-- Scene Selector -->
+        <div class="glass-panel rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Ambiyans Sahnesi &amp; "Cam Gibi" Görünüm</h2>
+              <p class="text-[11px] text-zinc-200/80">
+                Yağmur, şömine ateşi, kozmik gece veya sabah ışığını ekranın tamamında gör.
+              </p>
+            </div>
+            <button
+              id="smartPairingToggle"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition shrink-0"
+            >
+              Akıllı Eşleşme: Açık
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button
+              type="button"
+              data-scene="fireplace"
+              class="scene-card p-2.5 rounded-2xl border text-left transition"
+            >
+              <div class="text-lg">🔥</div>
+              <div class="text-xs font-bold text-white mt-1">Şömine &amp; Kahve</div>
+              <div class="text-[10px] text-amber-200/85">Çıtırtı + Klasik</div>
+            </button>
+
+            <button
+              type="button"
+              data-scene="rain"
+              class="scene-card p-2.5 rounded-2xl border text-left transition"
+            >
+              <div class="text-lg">🌧️</div>
+              <div class="text-xs font-bold text-white mt-1">Yağmurlu Gece</div>
+              <div class="text-[10px] text-sky-200/85">Yağmur + Caz</div>
+            </button>
+
+            <button
+              type="button"
+              data-scene="cosmic"
+              class="scene-card p-2.5 rounded-2xl border text-left transition"
+            >
+              <div class="text-lg">🌌</div>
+              <div class="text-xs font-bold text-white mt-1">Gece Yarısı Kozmik</div>
+              <div class="text-[10px] text-violet-200/85">Uzay Rüzgârı + Synth</div>
+            </button>
+
+            <button
+              type="button"
+              data-scene="morning"
+              class="scene-card p-2.5 rounded-2xl border text-left transition"
+            >
+              <div class="text-lg">☀️</div>
+              <div class="text-xs font-bold text-white mt-1">Sessiz Sabah</div>
+              <div class="text-[10px] text-emerald-200/85">Sabah Esintisi + Piyano</div>
+            </button>
+          </div>
+
+          <!-- Glass Clarity, Effect Intensity & Ambient Sound Sliders -->
+          <div class="space-y-3 pt-1">
+            <div>
+              <div class="flex justify-between text-[11px] text-zinc-100 mb-1">
+                <span>Cam Şeffaflığı (Arka Plan Netliği)</span>
+                <span id="glassOpacityLabel" class="mono">82%</span>
+              </div>
+              <input id="glassOpacitySlider" type="range" min="15" max="95" value="82" class="cozy-slider w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] text-zinc-100 mb-1">
+                <span>Görsel Efekt (Yağmur / Ateş / Yıldız) Yoğunluğu</span>
+                <span id="ambienceIntensityLabel" class="mono">75%</span>
+              </div>
+              <input id="ambienceIntensitySlider" type="range" min="20" max="100" value="75" class="cozy-slider w-full" />
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex-1">
+                <div class="flex justify-between text-[11px] text-zinc-100 mb-1">
+                  <span id="soundTextureTitle">Ortam Sesi (Şömine Çıtırtısı)</span>
+                  <span id="ambienceVolLabel" class="mono">60%</span>
+                </div>
+                <input id="ambienceVolSlider" type="range" min="0" max="100" value="60" class="cozy-slider w-full" />
+              </div>
+              <button
+                id="toggleAmbienceAudioBtn"
+                type="button"
+                class="mt-3 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition shrink-0"
+              >
+                ▶ Sesi Aç
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button
+              id="openPureFromTabBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition"
+            >
+              🪟 Tam Ekran Cam Modu
+            </button>
+            <button
+              id="installPwaBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/35 text-xs font-bold text-emerald-100 transition"
+            >
+              📲 Uygulama Olarak Kur (PWA)
+            </button>
+          </div>
+        </div>
+
+        <!-- Spotify Mood & Custom Embed Player -->
+        <div class="glass-panel rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <span>🎵</span>
+                <span>Spotify Akıllı Müzik Eşleştirme</span>
+              </h3>
+              <p id="spotifyActiveCaption" class="text-[11px] text-emerald-200/90">
+                Aktif mod: Şömine &amp; Klasik Müzik
+              </p>
+            </div>
+            <a
+              id="spotifyOpenExternalBtn"
+              href="https://open.spotify.com/search/classical%20fireplace%20reading"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-xl bg-[#1DB954] hover:bg-[#1ed760] text-zinc-950 text-[11px] font-extrabold transition shrink-0"
+            >
+              Spotify'da Aç ↗
+            </a>
+          </div>
+
+          <!-- Mood Spotify Presets -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-mood="classical" class="mood-btn px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition">
+              🎻 Klasik (Şömine)
+            </button>
+            <button type="button" data-mood="jazz" class="mood-btn px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition">
+              🎷 Caz (Yağmur)
+            </button>
+            <button type="button" data-mood="synth" class="mood-btn px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition">
+               synthwave / Synth
+            </button>
+            <button type="button" data-mood="piano" class="mood-btn px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition">
+              🎹 Sakin Piyano
+            </button>
+          </div>
+
+          <!-- Custom Spotify URL / URI Input -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="customSpotifyInput"
+              type="text"
+              placeholder="Spotify şarkı, albüm veya liste linki yapıştır..."
+              class="flex-1 px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-amber-400"
+            />
+            <button
+              id="applyCustomSpotifyBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition shrink-0"
+            >
+              Bağla
+            </button>
+          </div>
+
+          <!-- Spotify Embed Frame -->
+          <div class="rounded-2xl overflow-hidden border border-white/15 bg-black/40">
+            <iframe
+              id="spotifyEmbedFrame"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DX8NTLI2TtZa6?utm_source=generator&theme=0"
+              width="100%"
+              height="152"
+              frameBorder="0"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              title="Spotify Müzik Çalar"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LIBRARY (RAFLAR / LİSTE / KARTLAR) -->
+      <section id="tab-library" class="tab-panel hidden space-y-3.5">
+        <div class="glass-panel rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Kütüphane Vitrini</h2>
+              <p class="text-[11px] text-zinc-200/80">
+                Raflar, Liste ve Kartlar modları arasında geçiş yap; kapak fotoğrafları ekle.
+              </p>
+            </div>
+            <div class="inline-flex rounded-xl p-1 bg-black/35 border border-white/15">
+              <button type="button" data-viewmode="shelf" class="viewmode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                🪵 Raflar
+              </button>
+              <button type="button" data-viewmode="list" class="viewmode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                📋 Liste
+              </button>
+              <button type="button" data-viewmode="cards" class="viewmode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                🃏 Kartlar
+              </button>
+            </div>
+          </div>
+
+          <input
+            id="librarySearchInput"
+            type="search"
+            placeholder="Cilt, sayı, seri veya yılbaşı hediyesi ara..."
+            class="w-full px-3.5 py-2 rounded-xl bg-black/35 border border-white/15 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-amber-400"
+          />
+
+          <div id="filterChips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+          <div id="statusFilterChips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+        </div>
+
+        <div id="seriesNotesBanner" class="glass-panel rounded-2xl p-3 text-[11px] text-zinc-100/90 space-y-1">
+          <div class="font-bold text-amber-200 flex items-center justify-between">
+            <span>🎯 Seri Tamamlama &amp; Yılbaşı Hediyesi Notları (13 Aralık 2026)</span>
+            <span class="mono text-[10px] text-emerald-300">46 Rafta • +3 Hediyelik</span>
+          </div>
+          <p class="text-[10px] text-zinc-200/85 leading-relaxed">
+            • <strong>Batman Yeni Dünya:</strong> Cilt 2 eksik (Cilt 1 ve 3 mevcut).
+            • <strong>Yeşil Fener: En Karanlık Gece:</strong> Cilt 1 ve Cilt 2 yılbaşı hediyesi olarak bekleniyor (Cilt 3 mevcut).
+            • <strong>Invincible:</strong> Cilt 7 ve devam ciltleri eksik.
+          </p>
+        </div>
+
+        <div id="librarySummaryBar" class="grid grid-cols-3 gap-2 text-center"></div>
+        <div id="libraryContent" class="space-y-4"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="sticky bottom-0 z-20 px-3 py-2 glass-panel border-t border-white/15">
+      <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-200/85">
+        <span id="footerStatusText" class="truncate">💾 Otomatik kayıt aktif (localStorage)</span>
+        <button
+          id="resetDemoDataBtn"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-zinc-200 transition shrink-0"
+        >
+          Varsayılana Dön
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: ADD NEW LONG BOX -->
+  <div id="newBoxModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-zinc-900 border border-white/15 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Yeni Uzun Koleksiyon Kutusu</h3>
+        <button id="closeNewBoxModalBtn" type="button" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <form id="newBoxForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Kutu Adı</label>
+          <input
+            id="newBoxTitleInput"
+            type="text"
+            required
+            placeholder="Örn: Yeşil Fener & Kozmik Kutu"
+            class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Kapasite (Parça)</label>
+            <input
+              id="newBoxCapacityInput"
+              type="number"
+              min="4"
+              max="200"
+              value="24"
+              required
+              class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Kutu İkonu</label>
+            <input
+              id="newBoxIconInput"
+              type="text"
+              maxlength="4"
+              value="📦"
+              class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+            />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Kutu Kapak / Etiket Fotoğrafı (İsteğe Bağlı)</label>
+          <input
+            id="newBoxPhotoInput"
+            type="file"
+            accept="image/*"
+            class="w-full text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition"
+        >
+          Kutuyu Oluştur
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD ITEM TO BOX -->
+  <div id="addItemModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-zinc-900 border border-white/15 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="addItemModalTitle" class="text-base font-extrabold text-white">Kutuya Cilt / Sayı Ekle</h3>
+        <button id="closeAddItemModalBtn" type="button" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <form id="addItemForm" class="space-y-3">
+        <input type="hidden" id="targetBoxIdInput" />
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Cilt veya Tekli Sayı Adı</label>
+          <input
+            id="itemTitleInput"
+            type="text"
+            required
+            placeholder="Örn: Batman: Noel #01 veya Cilt 4"
+            class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Format</label>
+            <select id="itemFormatInput" class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white">
+              <option value="Cilt">Cilt</option>
+              <option value="Tekli Sayı">Tekli Sayı</option>
+              <option value="Özel Baskı">Özel Baskı</option>
+              <option value="Set">Set</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Durum</label>
+            <select id="itemStatusInput" class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white">
+              <option value="Rafta">Rafta</option>
+              <option value="Beklenen">Beklenen (Yılbaşı Hediyesi)</option>
+              <option value="Okunuyor">Okunuyor</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Not / Seri Bilgisi</label>
+          <input
+            id="itemNotesInput"
+            type="text"
+            placeholder="Örn: Yılbaşı hediyesi, ilk baskı..."
+            class="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-white/10 text-xs text-white"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Kapak / Kendi Fotoğrafın</label>
+          <input
+            id="itemPhotoInput"
+            type="file"
+            accept="image/*"
+            class="w-full text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition"
+        >
+          Kutuya Ekle &amp; Doldur
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ITEM DETAIL & PHOTO UPLOAD -->
+  <div id="itemDetailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="itemDetailContent" class="w-full max-w-md rounded-3xl bg-zinc-900 border border-white/15 p-5 space-y-4 shadow-2xl"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-950/95 text-white text-xs font-semibold border border-amber-300/40 shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'zeynel_comic_library_v6_github_ready';
+
+    function makeItem(id, title, format, status, notes, photo = '') {
+      return { id, title, format, status, notes, photo };
+    }
+
+    function createDefaultState() {
+      return {
+        activeTab: 'boxes',
+        libraryViewMode: 'shelf',
+        scene: 'fireplace',
+        ambienceIntensity: 75,
+        glassClarity: 82,
+        windowClear: true,
+        smartPairing: true,
+        ambienceEnabled: false,
+        ambienceVolume: 60,
+        selectedLibraryCategory: 'Tümü',
+        selectedStatusFilter: 'Tümü',
+        selectedMood: 'classical',
+        spotifyEmbedUrl: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX8NTLI2TtZa6?utm_source=generator&theme=0',
+        spotifyExternalUrl: 'https://open.spotify.com/search/classical%20fireplace%20reading',
+        spotifyLabel: 'Şömine & Klasik Müzik',
+        customSpotifyInput: '',
+        boxes: [
+          {
+            id: 'box-tekli-ozel',
+            title: 'Tekli Sayılar & Özel Formatlar',
+            icon: '📰',
+            capacity: 20,
+            isOpen: true,
+            photo: '',
+            items: [
+              makeItem('i-1', 'Ben 10 #01', 'Tekli Sayı', 'Rafta', 'Tekli sayı koleksiyonu'),
+              makeItem('i-2', 'Batman: Noel #01', 'Tekli Sayı', 'Rafta', 'Tekli sayı koleksiyonu'),
+              makeItem('i-3', 'Batman: Kara Ayna #01', 'Tekli Sayı', 'Rafta', 'Tekli sayı koleksiyonu'),
+              makeItem('i-4', 'Superman: Son Oğul #01', 'Tekli Sayı', 'Rafta', 'Tekli sayı koleksiyonu'),
+              makeItem('i-5', 'Örümcek-Adam: Mavi #01', 'Tekli Sayı', 'Rafta', 'Tekli sayı koleksiyonu'),
+              makeItem('i-6', 'Örümcek-Adam: Hayat Hikayesi #01', 'Tekli Sayı', 'Rafta', 'Tekli sayı koleksiyonu'),
+              makeItem('i-7', 'Star Wars: Vader Down #01', 'Tekli Sayı', 'Rafta', 'Tekli sayı koleksiyonu'),
+              makeItem('i-8', 'Archie Özel Sayı #01', 'Tekli Sayı', 'Rafta', 'Tekli sayı koleksiyonu'),
+              makeItem('i-9', 'Çizgi Roman Dünyası Özel #01', 'Özel Baskı', 'Rafta', 'Özel format'),
+              makeItem('i-10', 'Çizgi Roman Dünyası Özel #02', 'Özel Baskı', 'Rafta', 'Özel format'),
+              makeItem('i-11', 'Çizgi Roman Dünyası Özel #03', 'Özel Baskı', 'Rafta', 'Özel format')
+            ]
+          },
+          {
+            id: 'box-batman-dc',
+            title: 'Batman & DC Evreni Kutusu',
+            icon: '🦇',
+            capacity: 24,
+            isOpen: false,
+            photo: '',
+            items: [
+              makeItem('i-12', 'Batman: Yeni Dünya Cilt 1', 'Cilt', 'Rafta', 'Cilt 2 eksik'),
+              makeItem('i-13', 'Batman: Yeni Dünya Cilt 3', 'Cilt', 'Rafta', 'Cilt 2 eksik'),
+              makeItem('i-14', 'Batman: Yıl Bir', 'Cilt', 'Rafta', 'Klasik Batman cildi'),
+              makeItem('i-15', 'Batman: Öldüren Şaka', 'Cilt', 'Rafta', 'Klasik Batman cildi'),
+              makeItem('i-16', 'Batman: Baykuşlar Divanı', 'Cilt', 'Rafta', 'Yeni 52 dönemi'),
+              makeItem('i-17', 'Batman: Baykuşlar Şehri', 'Cilt', 'Rafta', 'Yeni 52 dönemi'),
+              makeItem('i-18', 'Batman: Ailenin Ölümü', 'Cilt', 'Rafta', 'Yeni 52 dönemi'),
+              makeItem('i-19', 'Batman: Son Adam', 'Cilt', 'Rafta', 'Yeni 52 dönemi'),
+              makeItem('i-20', 'Batman: Beyaz Şövalye', 'Cilt', 'Rafta', 'Özel seri'),
+              makeItem('i-21', 'Batman: Lanet', 'Cilt', 'Rafta', 'Black Label'),
+              makeItem('i-22', 'Adalet Birliği: Köken', 'Cilt', 'Rafta', 'DC Evreni'),
+              makeItem('i-23', 'Flash: Flashpoint', 'Cilt', 'Rafta', 'DC Evreni')
+            ]
+          },
+          {
+            id: 'box-marvel',
+            title: 'Marvel Evreni Kutusu',
+            icon: '🕷️',
+            capacity: 24,
+            isOpen: false,
+            photo: '',
+            items: [
+              makeItem('i-24', 'Örümcek-Adam: Kraven’in Son Avı', 'Cilt', 'Rafta', 'Klasik Marvel cildi'),
+              makeItem('i-25', 'İnanılmaz Örümcek-Adam Cilt 1', 'Cilt', 'Rafta', 'Marvel cilt'),
+              makeItem('i-26', 'İnanılmaz Örümcek-Adam Cilt 2', 'Cilt', 'Rafta', 'Marvel cilt'),
+              makeItem('i-27', 'Daredevil: Doğuş', 'Cilt', 'Rafta', 'Frank Miller dönemi'),
+              makeItem('i-28', 'Daredevil: Koruma Meleği', 'Cilt', 'Rafta', 'Marvel Knights'),
+              makeItem('i-29', 'X-Men: Karanlık Anka Efsanesi', 'Cilt', 'Rafta', 'Klasik X-Men'),
+              makeItem('i-30', 'Logan: Yaşlı Logan', 'Cilt', 'Rafta', 'Wolverine özel cilt'),
+              makeItem('i-31', 'Demir Adam: Extremis', 'Cilt', 'Rafta', 'Marvel cilt'),
+              makeItem('i-32', 'Kaptan Amerika: Kış Askeri', 'Cilt', 'Rafta', 'Marvel cilt'),
+              makeItem('i-33', 'Thor: Tanrı Kasabı', 'Cilt', 'Rafta', 'Jason Aaron dönemi'),
+              makeItem('i-34', 'Galaksinin Koruyucuları Cilt 1', 'Cilt', 'Rafta', 'Kozmik Marvel')
+            ]
+          },
+          {
+            id: 'box-bagimsiz-set',
+            title: 'Bağımsız Çizgi Romanlar & Setler',
+            icon: '🚀',
+            capacity: 20,
+            isOpen: false,
+            photo: '',
+            items: [
+              makeItem('i-35', 'Invincible Cilt 1', 'Cilt', 'Rafta', 'Cilt 7 ve devamı eksik'),
+              makeItem('i-36', 'Invincible Cilt 2', 'Cilt', 'Rafta', 'Cilt 7 ve devamı eksik'),
+              makeItem('i-37', 'Invincible Cilt 3', 'Cilt', 'Rafta', 'Cilt 7 ve devamı eksik'),
+              makeItem('i-38', 'Invincible Cilt 4', 'Cilt', 'Rafta', 'Cilt 7 ve devamı eksik'),
+              makeItem('i-39', 'Invincible Cilt 5', 'Cilt', 'Rafta', 'Cilt 7 ve devamı eksik'),
+              makeItem('i-40', 'Invincible Cilt 6', 'Cilt', 'Rafta', 'Cilt 7 ve devamı eksik'),
+              makeItem('i-41', 'Watchmen', 'Cilt', 'Rafta', 'Bağımsız klasik'),
+              makeItem('i-42', 'V for Vendetta', 'Cilt', 'Rafta', 'Bağımsız klasik'),
+              makeItem('i-43', 'Sandman: Prelüdler ve Noktürnler', 'Cilt', 'Rafta', 'Vertigo / Bağımsız'),
+              makeItem('i-44', 'Saga Cilt 1', 'Cilt', 'Rafta', 'Image Comics'),
+              makeItem('i-45', 'Black Science Cilt 1', 'Cilt', 'Rafta', 'Bilim kurgu bağımsız'),
+              makeItem('i-46', 'Uzay & Bilim Kurgu Özel Set', 'Set', 'Rafta', 'Koleksiyon seti')
+            ]
+          },
+          {
+            id: 'box-yesil-fener',
+            title: 'Yeşil Fener Evreni & Yılbaşı Hediyeleri',
+            icon: '💚',
+            capacity: 12,
+            isOpen: true,
+            photo: '',
+            items: [
+              makeItem('i-47', 'Yeşil Fener: En Karanlık Gece Cilt 3', 'Cilt', 'Rafta', 'Mevcut cilt (Cilt 1 ve 2 bekleniyor)'),
+              makeItem('i-48', 'Yeşil Fener: Gizli Köken (Secret Origin)', 'Cilt', 'Beklenen', '🎁 Yılbaşı Hediyesi (Beklenen)'),
+              makeItem('i-49', 'Yeşil Fener: En Karanlık Gece Cilt 1', 'Cilt', 'Beklenen', '🎁 Yılbaşı Hediyesi (Beklenen)'),
+              makeItem('i-50', 'Yeşil Fener: En Karanlık Gece Cilt 2', 'Cilt', 'Beklenen', '🎁 Yılbaşı Hediyesi (Beklenen)')
+            ]
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...createDefaultState(), ...parsed };
+      } catch (_) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById('footerStatusText').textContent = '💾 Otomatik kayıt aktif (localStorage)';
+      } catch (_) {
+        document.getElementById('footerStatusText').textContent = '⚠️ Depolama sınırı — görseller sıkıştırıldı';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // --- WEB AUDIO API REALISTIC AMBIENT SOUND ENGINE ---
+    const SoundEngine = {
+      ctx: null,
+      masterGain: null,
+      loopSource: null,
+      crackleTimer: null,
+      running: false,
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = (state.ambienceVolume ?? 60) / 100;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return true;
+      },
+
+      stop() {
+        this.running = false;
+        if (this.crackleTimer) {
+          clearInterval(this.crackleTimer);
+          this.crackleTimer = null;
+        }
+        if (this.loopSource) {
+          try {
+            this.loopSource.stop();
+            this.loopSource.disconnect();
+          } catch (_) {}
+          this.loopSource = null;
+        }
+        renderAmbiyansUI();
+      },
+
+      triggerFireCrackle() {
+        if (!this.running || !this.ctx || state.scene !== 'fireplace') return;
+        const now = this.ctx.currentTime;
+        const burstLen = Math.floor(this.ctx.sampleRate * 0.045);
+        const buf = this.ctx.createBuffer(1, burstLen, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < burstLen; i++) {
+          const env = Math.pow(1 - i / burstLen, 2.2);
+          data[i] = (Math.random() * 2 - 1) * env * (0.45 + Math.random() * 0.55);
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1350 + Math.random() * 1900;
+        filter.Q.value = 1.6;
+
+        const g = this.ctx.createGain();
+        g.gain.value = 0.16 + Math.random() * 0.22;
+
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(this.masterGain);
+        src.start(now);
+      },
+
+      startForScene(scene) {
+        if (!this.ensureContext()) return;
+        this.stop();
+        this.running = true;
+        this.setVolume(state.ambienceVolume ?? 60);
+
+        const sr = this.ctx.sampleRate;
+        const sec = 4;
+        const buf = this.ctx.createBuffer(1, sr * sec, sr);
+        const out = buf.getChannelData(0);
+
+        let lastOut = 0;
+        for (let i = 0; i < out.length; i++) {
+          const white = Math.random() * 2 - 1;
+          if (scene === 'fireplace') {
+            // Warm brown rumble for hearth fire
+            out[i] = (lastOut + 0.025 * white) / 1.025;
+            lastOut = out[i];
+            out[i] *= 2.8;
+          } else if (scene === 'rain') {
+            // Soft pink/white filtered rain hiss
+            out[i] = (lastOut + 0.14 * white) / 1.14;
+            lastOut = out[i];
+            out[i] *= 1.9;
+          } else if (scene === 'cosmic') {
+            // Deep slow space breeze
+            const slowMod = 0.65 + 0.35 * Math.sin((i / sr) * Math.PI * 0.5);
+            out[i] = ((lastOut + 0.015 * white) / 1.015) * 3.1 * slowMod;
+            lastOut = out[i];
+          } else {
+            // Gentle morning breeze
+            out[i] = ((lastOut + 0.07 * white) / 1.07) * 1.4;
+            lastOut = out[i];
+          }
+        }
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        if (scene === 'fireplace') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+        } else if (scene === 'rain') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 1150;
+          filter.Q.value = 0.65;
+        } else if (scene === 'cosmic') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 210;
+        } else {
+          filter.type = 'highpass';
+          filter.frequency.value = 280;
+        }
+
+        src.connect(filter);
+        filter.connect(this.masterGain);
+        src.start();
+        this.loopSource = src;
+
+        if (scene === 'fireplace') {
+          this.crackleTimer = setInterval(() => this.triggerFireCrackle(), 220);
+        }
+
+        renderAmbiyansUI();
+      },
+
+      setVolume(val) {
+        state.ambienceVolume = Number(val);
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(Math.max(0, Math.min(1, val / 100)), this.ctx.currentTime, 0.05);
+        }
+      }
+    };
+
+    // --- CANVAS AMBIENT VISUAL ENGINE ---
+    const canvas = document.getElementById('ambienceCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function syncCanvasSize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seedParticles();
+    }
+
+    function seedParticles() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const intensity = (state.ambienceIntensity ?? 75) / 100;
+      const count = Math.max(18, Math.round(70 * intensity));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        len: 10 + Math.random() * 18,
+        speed: 2 + Math.random() * 5,
+        radius: 1.2 + Math.random() * 2.6,
+        alpha: 0.25 + Math.random() * 0.65,
+        drift: (Math.random() - 0.5) * 1.4
+      }));
+    }
+
+    function drawFrame() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const intensity = (state.ambienceIntensity ?? 75) / 100;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const p of particles) {
+        if (state.scene === 'rain') {
+          ctx.strokeStyle = `rgba(186, 230, 253, ${p.alpha * 0.72 * intensity})`;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.len * 0.22, p.y + p.len);
+          ctx.stroke();
+
+          p.x -= 2.1 * intensity;
+          p.y += (8 + p.speed * 1.6) * intensity;
+          if (p.y > h || p.x < -20) {
+            p.x = Math.random() * (w + 120);
+            p.y = -20;
+          }
+        } else if (state.scene === 'fireplace') {
+          // Rising warm embers & sparks
+          ctx.fillStyle = `rgba(251, 191, 36, ${p.alpha * 0.85 * intensity})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.y -= (1.1 + p.speed * 0.45) * intensity;
+          p.x += Math.sin(p.y * 0.025) * 0.9 + p.drift * 0.35;
+          if (p.y < -10) {
+            p.y = h + 10;
+            p.x = Math.random() * w;
+          }
+        } else if (state.scene === 'cosmic') {
+          ctx.fillStyle = `rgba(224, 231, 255, ${p.alpha * intensity})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.x -= 0.25 * intensity;
+          if (p.x < 0) p.x = w;
+        } else {
+          // Morning sun dust / light motes
+          ctx.fillStyle = `rgba(254, 240, 138, ${p.alpha * 0.45 * intensity})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.y -= 0.45 * intensity;
+          p.x += 0.35 * intensity;
+          if (p.y < 0) p.y = h;
+          if (p.x > w) p.x = 0;
+        }
+      }
+
+      requestAnimationFrame(drawFrame);
+    }
+
+    // --- SPOTIFY MOOD PRESETS ---
+    const MOOD_PRESETS = {
+      classical: {
+        label: 'Klasik Müzik (Şömine Keyfi)',
+        embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX8NTLI2TtZa6?utm_source=generator&theme=0',
+        external: 'https://open.spotify.com/search/classical%20fireplace%20reading'
+      },
+      jazz: {
+        label: 'Caz / Rainy Jazz (Yağmurlu Gece)',
+        embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DXbITWG1ZJKYt?utm_source=generator&theme=0',
+        external: 'https://open.spotify.com/search/rainy%20jazz%20night'
+      },
+      synth: {
+        label: 'Derin Synth / Kozmik (Gece Yarısı)',
+        embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DXdLEN7aqioXM?utm_source=generator&theme=0',
+        external: 'https://open.spotify.com/search/cosmic%20synthwave%20space'
+      },
+      piano: {
+        label: 'Sakin Piyano (Sessiz Sabah)',
+        embed: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO?utm_source=generator&theme=0',
+        external: 'https://open.spotify.com/search/peaceful%20morning%20piano'
+      }
+    };
+
+    const SCENE_TO_MOOD = {
+      fireplace: 'classical',
+      rain: 'jazz',
+      cosmic: 'synth',
+      morning: 'piano'
+    };
+
+    function applyMoodPreset(moodKey) {
+      const preset = MOOD_PRESETS[moodKey] || MOOD_PRESETS.classical;
+      state.selectedMood = moodKey;
+      state.spotifyEmbedUrl = preset.embed;
+      state.spotifyExternalUrl = preset.external;
+      state.spotifyLabel = preset.label;
+      saveState();
+      renderAmbiyansUI();
+    }
+
+    function parseSpotifyToEmbed(input) {
+      const trimmed = String(input || '').trim();
+      if (!trimmed) return null;
+
+      // spotify:playlist:ID or spotify:track:ID or spotify:album:ID
+      const uriMatch = trimmed.match(/^spotify:(track|album|playlist|episode|show):([a-zA-Z0-9]+)/);
+      if (uriMatch) {
+        return {
+          embed: `https://open.spotify.com/embed/${uriMatch[1]}/${uriMatch[2]}?utm_source=generator&theme=0`,
+          external: `https://open.spotify.com/${uriMatch[1]}/${uriMatch[2]}`,
+          label: `Özel Spotify (${uriMatch[1]})`
+        };
+      }
+
+      // https://open.spotify.com/track/ID...
+      const urlMatch = trimmed.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
+      if (urlMatch) {
+        return {
+          embed: `https://open.spotify.com/embed/${urlMatch[1]}/${urlMatch[2]}?utm_source=generator&theme=0`,
+          external: trimmed,
+          label: `Özel Spotify (${urlMatch[1]})`
+        };
+      }
+
+      return null;
+    }
+
+    // --- SCENE & UI RENDERING ---
+    function setScene(sceneName) {
+      state.scene = sceneName;
+      const stage = document.getElementById('ambienceStage');
+      stage.className = `scene-${sceneName}`;
+
+      const coffeeText = document.getElementById('coffeeStatusText');
+      if (sceneName === 'fireplace') {
+        coffeeText.textContent = 'Sıcak kahve & şömine çıtırtısı';
+        document.documentElement.style.setProperty('--accent', '#f59e0b');
+      } else if (sceneName === 'rain') {
+        coffeeText.textContent = 'Yağmur damlaları camda';
+        document.documentElement.style.setProperty('--accent', '#38bdf8');
+      } else if (sceneName === 'cosmic') {
+        coffeeText.textContent = 'Gece yarısı yıldız haritası';
+        document.documentElement.style.setProperty('--accent', '#a78bfa');
+      } else {
+        coffeeText.textContent = 'Sabah kahvesi & ilk ışık';
+        document.documentElement.style.setProperty('--accent', '#34d399');
+      }
+
+      if (state.smartPairing && SCENE_TO_MOOD[sceneName]) {
+        const pairedMood = SCENE_TO_MOOD[sceneName];
+        const preset = MOOD_PRESETS[pairedMood];
+        state.selectedMood = pairedMood;
+        state.spotifyEmbedUrl = preset.embed;
+        state.spotifyExternalUrl = preset.external;
+        state.spotifyLabel = preset.label;
+      }
+
+      if (SoundEngine.running) {
+        SoundEngine.startForScene(sceneName);
+      }
+
+      seedParticles();
+      saveState();
+      renderAmbiyansUI();
+    }
+
+    function renderAmbiyansUI() {
+      const sceneLabels = {
+        fireplace: '🔥 Şömine & Kahve',
+        rain: '🌧️ Yağmurlu Gece',
+        cosmic: '🌌 Gece Yarısı Kozmik',
+        morning: '☀️ Sessiz Sabah'
+      };
+      const soundLabels = {
+        fireplace: 'Ortam Sesi (Şömine Çıtırtısı & Ateş)',
+        rain: 'Ortam Sesi (Yağmur Yağışı)',
+        cosmic: 'Ortam Sesi (Kozmik Rüzgâr)',
+        morning: 'Ortam Sesi (Sabah Esintisi)'
+      };
+
+      document.getElementById('headerSceneBadge').textContent = sceneLabels[state.scene] || '🔥 Şömine';
+      document.getElementById('soundTextureTitle').textContent = soundLabels[state.scene] || 'Ortam Sesi';
+
+      document.querySelectorAll('.scene-card').forEach((btn) => {
+        const active = btn.dataset.scene === state.scene;
+        btn.className = `scene-card p-2.5 rounded-2xl border text-left transition ${
+          active ? 'bg-amber-500/20 border-amber-300 shadow-md' : 'bg-black/25 border-white/15 hover:bg-white/10'
+        }`;
+      });
+
+      const smartBtn = document.getElementById('smartPairingToggle');
+      smartBtn.textContent = state.smartPairing ? 'Akıllı Eşleşme: Açık' : 'Akıllı Eşleşme: Kapalı';
+      smartBtn.className = `px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition shrink-0 ${
+        state.smartPairing ? 'bg-emerald-500/25 border-emerald-300/40 text-emerald-100' : 'bg-white/10 border-white/15 text-zinc-300'
+      }`;
+
+      const clarity = state.glassClarity ?? 82;
+      const clearBtn = document.getElementById('windowClearToggle');
+      const shell = document.getElementById('androidApp');
+      const clarityRatio = Math.max(0.15, Math.min(0.95, clarity / 100));
+      const shellAlpha = (0.38 * (1 - clarityRatio) + 0.08).toFixed(2);
+      const panelAlpha = (0.48 * (1 - clarityRatio) + 0.12).toFixed(2);
+      shell.style.setProperty('--shell-glass-alpha', shellAlpha);
+      shell.style.setProperty('--panel-glass-alpha', panelAlpha);
+
+      if (state.windowClear) {
+        shell.classList.add('window-clear');
+        clearBtn.textContent = 'Cam Gibi';
+        clearBtn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold text-zinc-950 transition shrink-0';
+        clearBtn.style.backgroundColor = 'var(--accent)';
+      } else {
+        shell.classList.remove('window-clear');
+        clearBtn.textContent = 'Yarı Saydam';
+        clearBtn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/15 text-zinc-200 border border-white/15 transition shrink-0';
+        clearBtn.style.backgroundColor = '';
+      }
+
+      document.getElementById('glassOpacitySlider').value = clarity;
+      document.getElementById('glassOpacityLabel').textContent = `${clarity}%`;
+
+      document.getElementById('ambienceIntensitySlider').value = state.ambienceIntensity ?? 75;
+      document.getElementById('ambienceIntensityLabel').textContent = `${state.ambienceIntensity ?? 75}%`;
+
+      document.getElementById('ambienceVolSlider').value = state.ambienceVolume ?? 60;
+      document.getElementById('ambienceVolLabel').textContent = `${state.ambienceVolume ?? 60}%`;
+
+      const audioBtn = document.getElementById('toggleAmbienceAudioBtn');
+      if (SoundEngine.running) {
+        audioBtn.textContent = '⏸ Sesi Kapat';
+        audioBtn.className = 'mt-3 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 text-zinc-950 border border-emerald-200 transition shrink-0';
+      } else {
+        audioBtn.textContent = '▶ Sesi Aç';
+        audioBtn.className = 'mt-3 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition shrink-0';
+      }
+
+      document.getElementById('spotifyActiveCaption').textContent = `Aktif mod: ${state.spotifyLabel || 'Spotify'}`;
+      document.getElementById('spotifyOpenExternalBtn').href = state.spotifyExternalUrl || 'https://open.spotify.com';
+
+      const iframe = document.getElementById('spotifyEmbedFrame');
+      if (state.spotifyEmbedUrl && iframe.src !== state.spotifyEmbedUrl) {
+        iframe.src = state.spotifyEmbedUrl;
+      }
+
+      document.querySelectorAll('.mood-btn').forEach((btn) => {
+        const isSel = btn.dataset.mood === state.selectedMood;
+        btn.className = `mood-btn px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition ${
+          isSel ? 'bg-amber-400 text-zinc-950 border-amber-200' : 'bg-black/30 text-zinc-100 border-white/15 hover:bg-white/10'
+        }`;
+      });
+    }
+
+    // --- LONG BOXES RENDERING ---
+    function renderBoxes() {
+      const container = document.getElementById('boxesContainer');
+      const totalShelf = state.boxes.reduce((acc, b) => acc + b.items.filter((i) => i.status !== 'Beklenen').length, 0);
+      const totalGift = state.boxes.reduce((acc, b) => acc + b.items.filter((i) => i.status === 'Beklenen').length, 0);
+      document.getElementById('headerCollectionCount').textContent = `${totalShelf} Rafta • +${totalGift} Hediyelik`;
+
+      container.innerHTML = state.boxes.map((box) => {
+        const count = box.items.length;
+        const cap = Math.max(1, Number(box.capacity) || 20);
+        const pct = Math.min(100, Math.round((count / cap) * 100));
+        const spineSlots = Math.min(14, count);
+
+        const itemsHtml = box.isOpen
+          ? `
+            <div class="mt-3 pt-3 border-t border-white/15 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-amber-200">
+                  Kutu İçi (${count} parça • %${pct} dolu)
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <label class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white cursor-pointer transition">
+                    📷 Kutu Foto
+                    <input type="file" accept="image/*" class="hidden box-photo-input" data-box-id="${escapeHtml(box.id)}" />
+                  </label>
+                  <button
+                    type="button"
+                    data-add-item-box="${escapeHtml(box.id)}"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-zinc-950 transition"
+                    style="background-color: var(--accent);"
+                  >
+                    + Sayı / Cilt Ekle
+                  </button>
+                </div>
+              </div>
+
+              ${
+                box.items.length === 0
+                  ? `<div class="text-xs text-zinc-300/80 py-3 text-center rounded-xl bg-black/25">Bu uzun kutu henüz boş. İlk sayıyı ekleyerek doldurmaya başla!</div>`
+                  : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${box.items
+                        .map((item) => {
+                          const badge =
+                            item.status === 'Beklenen'
+                              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-bold">🎁 Yılbaşı Hediyesi</span>'
+                              : `<span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 text-[10px] font-semibold">${escapeHtml(item.format || 'Cilt')}</span>`;
+                          return `
+                            <button
+                              type="button"
+                              data-open-item="${escapeHtml(box.id)}::${escapeHtml(item.id)}"
+                              class="w-full text-left p-2.5 rounded-xl bg-black/30 hover:bg-black/45 border border-white/15 flex items-center gap-2.5 transition"
+                            >
+                              ${
+                                item.photo
+                                  ? `<img src="${item.photo}" alt="${escapeHtml(item.title)}" class="w-10 h-12 rounded-lg object-cover shrink-0 border border-white/20" />`
+                                  : `<div class="w-10 h-12 rounded-lg bg-amber-500/15 border border-amber-300/25 flex items-center justify-center text-sm shrink-0">📖</div>`
+                              }
+                              <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</div>
+                                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                  ${badge}
+                                  ${item.notes ? `<span class="text-[10px] text-zinc-300/80 truncate">${escapeHtml(item.notes)}</span>` : ''}
+                                </div>
+                              </div>
+                            </button>
+                          `;
+                        })
+                        .join('')}
+                    </div>`
+              }
+            </div>
+          `
+          : '';
+
+        return `
+          <article class="glass-panel rounded-3xl p-4 transition">
+            <div class="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-toggle-box="${escapeHtml(box.id)}"
+                class="flex items-center gap-3 text-left flex-1 min-w-0"
+              >
+                ${
+                  box.photo
+                    ? `<img src="${box.photo}" alt="${escapeHtml(box.title)}" class="w-12 h-12 rounded-2xl object-cover border border-white/25 shrink-0" />`
+                    : `<div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-300/30 flex items-center justify-center text-2xl shrink-0">${escapeHtml(box.icon || '📦')}</div>`
+                }
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-white truncate">${escapeHtml(box.title)}</div>
+                  <div class="text-[11px] text-zinc-200/85 mono">
+                    ${count} / ${cap} parça • %${pct} dolu • ${box.isOpen ? 'Kapak Açık ▲' : 'Açmak İçin Dokun ▼'}
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Visual Long Box Fill Gauge -->
+            <div class="mt-3">
+              <div class="long-box-track" title="Kutu doluluk oranı: %${pct}">
+                <div class="long-box-fill" style="width: ${pct}%;">
+                  ${Array.from({ length: spineSlots }).map(() => `<span class="spine-slot"></span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            ${itemsHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // --- LIBRARY VIEW RENDERING (RAFLAR / LİSTE / KARTLAR) ---
+    function getAllLibraryItems() {
+      const list = [];
+      for (const box of state.boxes) {
+        for (const item of box.items) {
+          list.push({ ...item, boxId: box.id, boxTitle: box.title });
+        }
+      }
+      return list;
+    }
+
+    function renderLibraryTab() {
+      document.querySelectorAll('.viewmode-btn').forEach((btn) => {
+        const active = btn.dataset.viewmode === state.libraryViewMode;
+        btn.className = `viewmode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+          active ? 'bg-amber-400 text-zinc-950' : 'text-zinc-200 hover:bg-white/10'
+        }`;
+      });
+
+      const categories = ['Tümü', ...state.boxes.map((b) => b.title)];
+      document.getElementById('filterChips').innerHTML = categories.map((cat) => {
+        const active = state.selectedLibraryCategory === cat;
+        const shortLabel = cat.replace(' & Özel Formatlar', '').replace(' Kutusu', '').replace(' & Yılbaşı Hediyeleri', '');
+        return `
+          <button
+            type="button"
+            data-filter-cat="${escapeHtml(cat)}"
+            class="filter-chip px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap border transition ${
+              active ? 'text-zinc-950 border-transparent font-bold' : 'glass-panel text-zinc-100 hover:bg-white/15'
+            }"
+            style="${active ? 'background-color: var(--accent);' : ''}"
+          >
+            ${escapeHtml(shortLabel)}
+          </button>
+        `;
+      }).join('');
+
+      const statusFilters = [
+        { key: 'Tümü', label: 'Tüm Durumlar' },
+        { key: 'Rafta', label: '📚 Rafta' },
+        { key: 'Beklenen', label: '🎁 Yılbaşı Hediyesi' },
+        { key: 'Eksik', label: '🎯 Eksik Notlu' }
+      ];
+      document.getElementById('statusFilterChips').innerHTML = statusFilters.map((st) => {
+        const active = (state.selectedStatusFilter || 'Tümü') === st.key;
+        return `
+          <button
+            type="button"
+            data-status-filter="${st.key}"
+            class="status-filter-chip px-2.5 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap border transition ${
+              active ? 'bg-emerald-400 text-zinc-950 border-emerald-200 font-bold' : 'bg-black/25 text-zinc-200 border-white/15 hover:bg-white/10'
+            }"
+          >
+            ${escapeHtml(st.label)}
+          </button>
+        `;
+      }).join('');
+
+      const searchQ = (document.getElementById('librarySearchInput').value || '').trim().toLowerCase();
+      const allItems = getAllLibraryItems();
+      const filtered = allItems.filter((item) => {
+        const matchesCat = state.selectedLibraryCategory === 'Tümü' || item.boxTitle === state.selectedLibraryCategory;
+        const stFilter = state.selectedStatusFilter || 'Tümü';
+        const matchesStatus =
+          stFilter === 'Tümü' ||
+          item.status === stFilter ||
+          (stFilter === 'Eksik' && /eksik|cilt 2|cilt 7/i.test(item.notes || ''));
+        const matchesQuery =
+          !searchQ ||
+          item.title.toLowerCase().includes(searchQ) ||
+          (item.format || '').toLowerCase().includes(searchQ) ||
+          (item.notes || '').toLowerCase().includes(searchQ) ||
+          item.boxTitle.toLowerCase().includes(searchQ);
+        return matchesCat && matchesStatus && matchesQuery;
+      });
+
+      const shelfCount = allItems.filter((i) => i.status !== 'Beklenen').length;
+      const giftCount = allItems.filter((i) => i.status === 'Beklenen').length;
+      document.getElementById('librarySummaryBar').innerHTML = `
+        <div class="glass-panel rounded-2xl p-2.5">
+          <div class="text-base font-extrabold text-amber-300 mono">${shelfCount}</div>
+          <div class="text-[10px] text-zinc-200/80">Raftaki Parça</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-2.5">
+          <div class="text-base font-extrabold text-emerald-300 mono">+${giftCount}</div>
+          <div class="text-[10px] text-zinc-200/80">Yılbaşı Hediyesi</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-2.5">
+          <div class="text-base font-extrabold text-sky-300 mono">${filtered.length}</div>
+          <div class="text-[10px] text-zinc-200/80">Gösterilen</div>
+        </div>
+      `;
+
+      const content = document.getElementById('libraryContent');
+      if (filtered.length === 0) {
+        content.innerHTML = `<div class="glass-panel rounded-2xl p-6 text-center text-xs text-zinc-300">Arama veya filtreye uygun parça bulunamadı.</div>`;
+        return;
+      }
+
+      if (state.libraryViewMode === 'shelf') {
+        // Group into wooden shelf rows of 6 items
+        const rows = [];
+        for (let i = 0; i < filtered.length; i += 6) {
+          rows.push(filtered.slice(i, i + 6));
+        }
+        const spineColors = [
+          'from-amber-700 to-amber-950 border-amber-400/30',
+          'from-sky-800 to-slate-950 border-sky-400/30',
+          'from-emerald-800 to-zinc-950 border-emerald-400/30',
+          'from-rose-800 to-zinc-950 border-rose-400/30',
+          'from-violet-800 to-zinc-950 border-violet-400/30'
+        ];
+
+        content.innerHTML = rows.map((row, rIdx) => `
+          <div class="glass-panel rounded-3xl p-3.5 pb-0 overflow-hidden">
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 items-end pb-2">
+              ${row.map((item, idx) => {
+                const colorCls = spineColors[(rIdx + idx) % spineColors.length];
+                return `
+                  <button
+                    type="button"
+                    data-open-item="${escapeHtml(item.boxId)}::${escapeHtml(item.id)}"
+                    class="group h-36 rounded-t-xl bg-gradient-to-b ${colorCls} border p-2 flex flex-col justify-between text-left relative overflow-hidden transition hover:-translate-y-1"
+                  >
+                    ${
+                      item.photo
+                        ? `<img src="${item.photo}" alt="${escapeHtml(item.title)}" class="absolute inset-0 w-full h-full object-cover opacity-45 group-hover:opacity-65 transition" />`
+                        : ''
+                    }
+                    <span class="relative z-10 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/50 text-amber-200 self-start">
+                      ${item.status === 'Beklenen' ? '🎁 Hediyelik' : escapeHtml(item.format || 'Cilt')}
+                    </span>
+                    <span class="relative z-10 text-[11px] font-extrabold text-white leading-tight line-clamp-3 drop-shadow">
+                      ${escapeHtml(item.title)}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="bookshelf-wood h-3.5 -mx-3.5"></div>
+          </div>
+        `).join('');
+      } else if (state.libraryViewMode === 'list') {
+        content.innerHTML = `
+          <div class="glass-panel rounded-3xl divide-y divide-white/10 overflow-hidden">
+            ${filtered.map((item) => `
+              <button
+                type="button"
+                data-open-item="${escapeHtml(item.boxId)}::${escapeHtml(item.id)}"
+                class="w-full p-3 text-left hover:bg-white/10 flex items-center justify-between gap-3 transition"
+              >
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</div>
+                  <div class="text-[10px] text-zinc-300/80 truncate">${escapeHtml(item.boxTitle)} • ${escapeHtml(item.notes || item.status)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${
+                  item.status === 'Beklenen' ? 'bg-emerald-500/25 text-emerald-200' : 'bg-white/10 text-amber-200'
+                }">
+                  ${item.status === 'Beklenen' ? '🎁 Beklenen' : '✓ Rafta'}
+                </span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            ${filtered.map((item) => `
+              <button
+                type="button"
+                data-open-item="${escapeHtml(item.boxId)}::${escapeHtml(item.id)}"
+                class="glass-panel rounded-2xl p-2.5 text-left flex flex-col gap-2 hover:border-amber-300/50 transition"
+              >
+                ${
+                  item.photo
+                    ? `<img src="${item.photo}" alt="${escapeHtml(item.title)}" class="w-full h-32 rounded-xl object-cover" />`
+                    : `<div class="w-full h-32 rounded-xl bg-black/35 border border-white/10 flex flex-col items-center justify-center text-zinc-300 gap-1">
+                        <span class="text-2xl">${item.status === 'Beklenen' ? '🎁' : '📚'}</span>
+                        <span class="text-[10px] text-zinc-400">Fotoğraf eklemek için dokun</span>
+                      </div>`
+                }
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-white line-clamp-2">${escapeHtml(item.title)}</div>
+                  <div class="text-[10px] text-amber-200/85 truncate mt-0.5">${escapeHtml(item.boxTitle)}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // --- TABS & PURE GLASS MODE ---
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-tab py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+          active ? 'text-zinc-950 shadow' : 'text-zinc-200 hover:bg-white/10'
+        }`;
+        btn.style.backgroundColor = active ? 'var(--accent)' : '';
+      });
+      saveState();
+      if (tabName === 'library') renderLibraryTab();
+      if (tabName === 'boxes') renderBoxes();
+      if (tabName === 'ambience') renderAmbiyansUI();
+    }
+
+    function setPureGlassMode(enabled) {
+      const shell = document.getElementById('androidApp');
+      const exitBar = document.getElementById('pureGlassExitBar');
+      shell.classList.toggle('pure-glass-mode', enabled);
+      exitBar.classList.toggle('hidden', !enabled);
+    }
+
+    // --- LIGHTWEIGHT IMAGE RESIZER / COMPRESSOR ---
+    function readFileAsDataUrl(file, cb) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Lütfen geçerli bir fotoğraf dosyası seç.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const raw = String(reader.result || '');
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxSide = 640;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, w);
+            c.height = Math.max(1, h);
+            const cctx = c.getContext('2d');
+            cctx.drawImage(img, 0, 0, c.width, c.height);
+            cb(c.toDataURL('image/jpeg', 0.78));
+          } catch (_) {
+            cb(raw);
+          }
+        };
+        img.onerror = () => cb(raw);
+        img.src = raw;
+      };
+      reader.onerror = () => showToast('Fotoğraf okunamadı.');
+      reader.readAsDataURL(file);
+    }
+
+    // --- ITEM DETAIL MODAL ---
+    function openItemDetailModal(boxId, itemId) {
+      const box = state.boxes.find((b) => b.id === boxId);
+      const item = box ? box.items.find((i) => i.id === itemId) : null;
+      if (!box || !item) return;
+
+      const modal = document.getElementById('itemDetailModal');
+      const content = document.getElementById('itemDetailContent');
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">${escapeHtml(box.title)}</div>
+            <h3 class="text-base font-extrabold text-white mt-0.5">${escapeHtml(item.title)}</h3>
+          </div>
+          <button id="closeDetailModalBtn" type="button" class="text-zinc-400 hover:text-white text-lg">✕</button>
+        </div>
+
+        ${
+          item.photo
+            ? `<img src="${item.photo}" alt="${escapeHtml(item.title)}" class="w-full h-52 object-cover rounded-2xl border border-white/15" />`
+            : `<div class="w-full h-40 rounded-2xl bg-zinc-800 border border-dashed border-white/20 flex flex-col items-center justify-center text-xs text-zinc-400 gap-1">
+                <span class="text-2xl">📷</span>
+                <span>Henüz fotoğraf yüklenmemiş</span>
+              </div>`
+        }
+
+        <div class="text-xs text-zinc-200 space-y-1 bg-zinc-800/70 rounded-2xl p-3 border border-white/10">
+          <div><strong>Format:</strong> ${escapeHtml(item.format || 'Cilt')}</div>
+          <div><strong>Durum:</strong> ${escapeHtml(item.status || 'Rafta')}</div>
+          <div><strong>Not:</strong> ${escapeHtml(item.notes || 'Not eklenmemiş')}</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer transition">
+            📷 Fotoğraf Yükle / Değiştir
+            <input id="detailPhotoFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button
+            id="deleteItemBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 text-xs font-bold transition"
+          >
+            Kutudan Çıkar
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+
+      document.getElementById('closeDetailModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('detailPhotoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        readFileAsDataUrl(file, (dataUrl) => {
+          item.photo = dataUrl;
+          saveState();
+          renderBoxes();
+          renderLibraryTab();
+          openItemDetailModal(boxId, itemId);
+          showToast('Fotoğraf kaydedildi.');
+        });
+      });
+
+      document.getElementById('deleteItemBtn').addEventListener('click', () => {
+        box.items = box.items.filter((i) => i.id !== itemId);
+        saveState();
+        modal.classList.add('hidden');
+        renderBoxes();
+        renderLibraryTab();
+        showToast('Parça kutudan çıkarıldı.');
+      });
+    }
+
+    // --- PWA MANIFEST & INSTALL PROMPT ---
+    function setupPwa() {
+      try {
+        const manifest = {
+          name: "Zeynel'in Çizgi Roman Kütüphanesi",
+          short_name: 'Çizgi Kütüphane',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#07090f',
+          theme_color: '#140d08',
+          icons: [
+            {
+              src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#140d08"/><text x="64" y="84" font-size="64" text-anchor="middle">📚</text></svg>'),
+              sizes: '128x128',
+              type: 'image/svg+xml'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const url = URL.createObjectURL(blob);
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
+        link.href = url;
+      } catch (_) {}
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      document.getElementById('installPwaBtn').addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice.catch(() => {});
+          deferredPrompt = null;
+          showToast('Kurulum penceresi açıldı.');
+        } else {
+          showToast("Chrome'da sağ üst (⋮) menüden 'Ana ekrana ekle' veya 'Uygulamayı yükle' de.");
+        }
+      });
+    }
+
+    // --- EVENT BINDINGS ---
+    function bindEvents() {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('windowClearToggle').addEventListener('click', () => {
+        state.windowClear = !state.windowClear;
+        saveState();
+        renderAmbiyansUI();
+        showToast(state.windowClear ? 'Cam gibi şeffaf mod açıldı.' : 'Yarı saydam cam modu aktif.');
+      });
+
+      document.getElementById('pureGlassQuickBtn').addEventListener('click', () => setPureGlassMode(true));
+      document.getElementById('openPureFromTabBtn').addEventListener('click', () => setPureGlassMode(true));
+      document.getElementById('exitPureGlassBtn').addEventListener('click', () => setPureGlassMode(false));
+
+      document.querySelectorAll('.scene-card').forEach((btn) => {
+        btn.addEventListener('click', () => setScene(btn.dataset.scene));
+      });
+
+      document.getElementById('smartPairingToggle').addEventListener('click', () => {
+        state.smartPairing = !state.smartPairing;
+        if (state.smartPairing && SCENE_TO_MOOD[state.scene]) {
+          applyMoodPreset(SCENE_TO_MOOD[state.scene]);
+        } else {
+          saveState();
+          renderAmbiyansUI();
+        }
+      });
+
+      document.getElementById('glassOpacitySlider').addEventListener('input', (e) => {
+        state.glassClarity = Number(e.target.value);
+        saveState();
+        renderAmbiyansUI();
+      });
+
+      document.getElementById('ambienceIntensitySlider').addEventListener('input', (e) => {
+        state.ambienceIntensity = Number(e.target.value);
+        seedParticles();
+        saveState();
+        renderAmbiyansUI();
+      });
+
+      document.getElementById('ambienceVolSlider').addEventListener('input', (e) => {
+        SoundEngine.setVolume(Number(e.target.value));
+        saveState();
+        renderAmbiyansUI();
+      });
+
+      document.getElementById('toggleAmbienceAudioBtn').addEventListener('click', () => {
+        if (SoundEngine.running) {
+          SoundEngine.stop();
+        } else {
+          SoundEngine.startForScene(state.scene);
+        }
+      });
+
+      document.querySelectorAll('.mood-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyMoodPreset(btn.dataset.mood));
+      });
+
+      document.getElementById('applyCustomSpotifyBtn').addEventListener('click', () => {
+        const val = document.getElementById('customSpotifyInput').value;
+        const parsed = parseSpotifyToEmbed(val);
+        if (!parsed) {
+          showToast('Geçerli bir Spotify şarkı, albüm, liste linki veya spotify:... URI gir.');
+          return;
+        }
+        state.selectedMood = 'custom';
+        state.spotifyEmbedUrl = parsed.embed;
+        state.spotifyExternalUrl = parsed.external;
+        state.spotifyLabel = parsed.label;
+        saveState();
+        renderAmbiyansUI();
+        showToast('Spotify bağlantısı güncellendi.');
+      });
+
+      // Box delegation
+      document.getElementById('boxesContainer').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-box]');
+        if (toggleBtn) {
+          const box = state.boxes.find((b) => b.id === toggleBtn.dataset.toggleBox);
+          if (box) {
+            box.isOpen = !box.isOpen;
+            saveState();
+            renderBoxes();
+          }
+          return;
+        }
+
+        const addBtn = e.target.closest('[data-add-item-box]');
+        if (addBtn) {
+          const box = state.boxes.find((b) => b.id === addBtn.dataset.addItemBox);
+          if (box) {
+            document.getElementById('targetBoxIdInput').value = box.id;
+            document.getElementById('addItemModalTitle').textContent = `"${box.title}" Kutusuna Ekle`;
+            document.getElementById('addItemModal').classList.remove('hidden');
+          }
+          return;
+        }
+
+        const itemBtn = e.target.closest('[data-open-item]');
+        if (itemBtn) {
+          const [bId, iId] = itemBtn.dataset.openItem.split('::');
+          openItemDetailModal(bId, iId);
+        }
+      });
+
+      document.getElementById('boxesContainer').addEventListener('change', (e) => {
+        const fileInput = e.target.closest('.box-photo-input');
+        if (!fileInput) return;
+        const box = state.boxes.find((b) => b.id === fileInput.dataset.boxId);
+        const file = fileInput.files && fileInput.files[0];
+        if (!box || !file) return;
+        readFileAsDataUrl(file, (dataUrl) => {
+          box.photo = dataUrl;
+          saveState();
+          renderBoxes();
+          showToast('Kutu fotoğrafı güncellendi.');
+        });
+      });
+
+      // New box modal
+      document.getElementById('openNewBoxModalBtn').addEventListener('click', () => {
+        document.getElementById('newBoxModal').classList.remove('hidden');
+      });
+      document.getElementById('closeNewBoxModalBtn').addEventListener('click', () => {
+        document.getElementById('newBoxModal').classList.add('hidden');
+      });
+      document.getElementById('newBoxForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newBoxTitleInput').value.trim();
+        const capacity = Math.max(4, Number(document.getElementById('newBoxCapacityInput').value) || 20);
+        const icon = (document.getElementById('newBoxIconInput').value || '📦').trim();
+        const photoFile = document.getElementById('newBoxPhotoInput').files[0];
+        if (!title) return;
+
+        const finishCreate = (photoData = '') => {
+          state.boxes.push({
+            id: 'box-' + Date.now(),
+            title,
+            icon,
+            capacity,
+            isOpen: true,
+            photo: photoData,
+            items: []
+          });
+          saveState();
+          renderBoxes();
+          document.getElementById('newBoxForm').reset();
+          document.getElementById('newBoxModal').classList.add('hidden');
+          showToast('Yeni uzun kutu eklendi.');
+        };
+
+        if (photoFile) {
+          readFileAsDataUrl(photoFile, finishCreate);
+        } else {
+          finishCreate('');
+        }
+      });
+
+      // Add item modal
+      document.getElementById('closeAddItemModalBtn').addEventListener('click', () => {
+        document.getElementById('addItemModal').classList.add('hidden');
+      });
+      document.getElementById('addItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const boxId = document.getElementById('targetBoxIdInput').value;
+        const title = document.getElementById('itemTitleInput').value.trim();
+        const format = document.getElementById('itemFormatInput').value;
+        const status = document.getElementById('itemStatusInput').value;
+        const notes = document.getElementById('itemNotesInput').value.trim();
+        const photoFile = document.getElementById('itemPhotoInput').files[0];
+        const box = state.boxes.find((b) => b.id === boxId);
+        if (!box || !title) return;
+
+        const finishAdd = (photoData = '') => {
+          box.items.push(makeItem('item-' + Date.now(), title, format, status, notes, photoData));
+          box.isOpen = true;
+          saveState();
+          renderBoxes();
+          renderLibraryTab();
+          document.getElementById('addItemForm').reset();
+          document.getElementById('addItemModal').classList.add('hidden');
+          showToast(`"${title}" kutuya eklendi.`);
+        };
+
+        if (photoFile) {
+          readFileAsDataUrl(photoFile, finishAdd);
+        } else {
+          finishAdd('');
+        }
+      });
+
+      // Library view mode, search & filters
+      document.querySelectorAll('.viewmode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.libraryViewMode = btn.dataset.viewmode;
+          saveState();
+          renderLibraryTab();
+        });
+      });
+
+      document.getElementById('librarySearchInput').addEventListener('input', renderLibraryTab);
+
+      document.getElementById('filterChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        state.selectedLibraryCategory = chip.dataset.filterCat;
+        saveState();
+        renderLibraryTab();
+      });
+
+      document.getElementById('statusFilterChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.status-filter-chip');
+        if (!chip) return;
+        state.selectedStatusFilter = chip.dataset.statusFilter;
+        saveState();
+        renderLibraryTab();
+      });
+
+      document.getElementById('libraryContent').addEventListener('click', (e) => {
+        const itemBtn = e.target.closest('[data-open-item]');
+        if (!itemBtn) return;
+        const [bId, iId] = itemBtn.dataset.openItem.split('::');
+        openItemDetailModal(bId, iId);
+      });
+
+      document.getElementById('resetDemoDataBtn').addEventListener('click', () => {
+        SoundEngine.stop();
+        state = createDefaultState();
+        saveState();
+        setScene(state.scene);
+        renderBoxes();
+        renderLibraryTab();
+        showToast('Kütüphane ve ayarlar varsayılana döndürüldü.');
+      });
+    }
+
+    window.addEventListener('resize', syncCanvasSize);
+    setupPwa();
+    bindEvents();
+    syncCanvasSize();
+    setScene(state.scene);
+    renderBoxes();
+    renderAmbiyansUI();
+    switchTab(state.activeTab || 'boxes');
+    requestAnimationFrame(drawFrame);
+  </script>
+</body>
+</html>
